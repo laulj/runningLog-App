@@ -10,6 +10,7 @@ import {
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import faker from 'faker';
+import { shortDay } from './dates';
 
 ChartJS.register(
     CategoryScale,
@@ -53,15 +54,7 @@ function LogChart({ logs }) {
         },
     };
 
-    const formatDate = (date) => {
-        date = new Date(date);
-        const year = String(date.getUTCFullYear()).slice(2, 4);
-        const month = date.getUTCMonth();
-        const day = date.getUTCDay();
-        date = `${day}/${month}/${year}`
-        return date;
-    }
-    const labels = logs.map((log) => { return formatDate(log.date) });
+    const labels = logs.map((log) => { return shortDay(log.date) });
 
     function ChartData(data) {
         const rgb = [faker.datatype.number({ min: 0, max: 255 }), faker.datatype.number({ min: 0, max: 255 }), faker.datatype.number({ min: 0, max: 255 })];

@@ -1,36 +1,13 @@
 import React from 'react';
 import { Badge, Calendar } from 'antd';
-
-function CalendarData(year, month, day, type, content) {
-  this.year = year;
-  this.month = month;
-  this.day = day;
-  this.listData = [{ "type": type, "content": content }]
-}
+import { localDay } from './dates';
 
 function MyCalendar({ logs }) {
-  const [calendarData, setCalendarData] = React.useState([]);
-  React.useEffect(() => {
-    buildCalendarData();
-  }, [logs])
-  const buildCalendarData = () => {
-    const data = logs.map((log) => {
-      const date = new Date(log.date);
-      return new CalendarData(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDay(), 'success', `${log.distance}m in ${log.duration}mins`);
-    })
-    setCalendarData(data);
-  }
   const getListData = (value) => {
-    let listData;
-    [value.date()].map((date) => {
-      calendarData.map((data) => {
-        if (parseInt(value.year()) === parseInt(data.year) && parseInt(value.month()) === parseInt(data.month) && parseInt(date) === parseInt(data.day)) {
-          listData = data.listData;
-        }
-      })
-    })
-
-    return listData || [];
+    const day = value.format('YYYY-MM-DD');
+    return logs
+      .filter((log) => localDay(log.date) === day)
+      .map((log) => ({ type: 'success', content: `${log.distance}m in ${log.duration}mins` }));
   };
 
   const dateCellRender = (value) => {

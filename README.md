@@ -61,10 +61,29 @@ Running Log is a single page [React](https://react.dev/ "React") web application
     3.      Install the requirements, `pip3 install -r requirements.txt`,
 2.  `cd` to dir. `frontend/`, run `npm install`,
 3.  while in dir. `frontend/`, run `npm run collect` to collect the bundled static files to `static/`.
-4.  Ensure DEBUG in settings.py is True. while in the dir. `root`, run:
+4.  In the dir. `root`, create a file named `.env` with the line `DEBUG=True`, then run:
     1.      `python3 manage.py makemigrations backend`,
     2.      `python3 manage.py migrate`, and
     3.      `python3 manage.py runserver`.
+
+The application then answers at http://127.0.0.1:8000 and needs no online service. The first `makemigrations` creates `backend/migrations/`, which should be committed together with any later change to `models.py`.
+
+To work on the frontend with live reload, keep the backend running and run `npm start` in dir. `frontend/`. It passes the API requests on to port 8000.
+
+### Tests
+
+- Backend: `python3 manage.py test` in the dir. `root`, after `makemigrations`.
+- Frontend: `npm test` in dir. `frontend/`.
+
+### Settings
+
+All of them are optional, and are read from the environment or from `.env`.
+
+- `DEBUG`: `True` for development. Off by default.
+- `SECRET_KEY`: signs the login tokens. Without it, a key is created on the first start and kept in `.secret_key`, which must stay private.
+- `ALLOWED_HOSTS`, `CORS_ORIGIN_WHITELIST`, `CSRF_TRUSTED_ORIGINS`: comma-separated addresses, for use on a server.
+- `NUM_PROXIES`: the number of proxies in front of the application, so that the limit of 10 login attempts per minute is counted per visitor.
+- `REACT_APP_API_URL`: read when the frontend is built. Only needed if the API is at another address than the page.
 
 ## File Functionality
 

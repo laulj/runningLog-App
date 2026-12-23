@@ -9,11 +9,12 @@ https://docs.djangoproject.com/en/4.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.1/ref/settings/
 """
-import os, datetime, json
+import os, datetime
 from pathlib import Path
 from django.contrib.messages import constants as messages
-from django.core.management.utils import get_random_secret_key  
 from dotenv import load_dotenv
+
+from .secret import load_secret_key
 
 load_dotenv()
 
@@ -25,7 +26,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = get_random_secret_key()
+# Set SECRET_KEY in the environment on a server. Otherwise one is kept in .secret_key.
+SECRET_KEY = load_secret_key(BASE_DIR / ".secret_key")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG",False) == "True"
@@ -141,7 +143,7 @@ MESSAGE_TAGS = {
 
 # Restframework
 CORS_URLS_REGEX = r"^/api/.*$"
-CORS_ORIGIN_ALLOW_ALL = True
+# Only the sites listed here may call the API from another address
 # CORS_ALLOW_CREDENTIALS = True
 CORS_ORIGIN_WHITELIST = os.environ.get("CORS_ORIGIN_WHITELIST","http://127.0.0.1:8000").split(',')
 CSRF_TRUSTED_ORIGINS = os.environ.get("CSRF_TRUSTED_ORIGINS","http://127.0.0.1").split(',')
@@ -163,15 +165,22 @@ CSRF_COOKIE_SECURE = True
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        'rest_framework.authentication.BasicAuthentication',
-        'rest_framework.authentication.SessionAuthentication',
+        # First, so that a missing or expired token is answered with 401
         "rest_framework_simplejwt.authentication.JWTAuthentication",
+        'rest_framework.authentication.SessionAuthentication',
     ],
     # Use Django's standard `django.contrib.auth` permissions,
     # or allow read-only access for unauthenticated users.
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.DjangoModelPermissionsOrAnonReadOnly'
-    ]
+    ],
+    # Login attempts allowed per address
+    'DEFAULT_THROTTLE_RATES': {
+        'login': '10/min',
+    },
+    # Proxies in front of the app. With 0, the X-Forwarded-For header is ignored,
+    # so a client can't dodge the login limit by faking its address.
+    'NUM_PROXIES': int(os.environ.get("NUM_PROXIES", 0)),
 }
 
 SIMPLE_JWT = {

@@ -12,13 +12,16 @@ import {
   Divider,
   List,
   Tag,
+  Popconfirm,
+  message,
 } from "antd";
 import {
   MinusCircleOutlined,
   PlusOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
-import { BASE_URL } from "./Layout";
+import { request } from "./api";
+import { localDay } from "./dates";
 
 // Destructure
 const { Option } = Select;
@@ -125,39 +128,14 @@ function LapCreate({ logs, activeLog, setActiveLog, laps, updateStates }) {
     setLoadings([...loadings, falses]);
   }, []);
   React.useEffect(() => {
-    // Set the first queried strategy as the default
-    setLapCount(getHighestLapOrder());
-  }, [activeLog]);
-  const createLap = async (log, values) => {
-    let ignore = false;
-    values.log = log;
-
-    if (!ignore) {
-      // Wait for response
-      const response = await fetch(BASE_URL + "api/lap/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("access")}`,
-        },
-        body: JSON.stringify(values),
-      });
-      const data = await response.json();
-      if (response.status !== 200) {
-        // Return null if the response is an error
-        return () => {
-          ignore = true;
-          return null;
-        };
-      }
-
-      return () => {
-        ignore = true;
-        return data;
-      };
-    }
-    return;
-  };
+    // The selected log can change outside of this form, such as when it is deleted
+    form.setFieldsValue({ Log: activeLog.id });
+    // Continue after the last lap, counting the rows that are not submitted yet
+    const pending = (form.getFieldValue("laps") || [])
+      .map((lap) => lap?.order)
+      .filter(Number.isInteger);
+    setLapCount(Math.max(getHighestLapOrder(), ...pending));
+  }, [activeLog, laps]);
 
   const handleLogChange = (value) => {
     // Remove the uninitialized form
@@ -179,10 +157,18 @@ function LapCreate({ logs, activeLog, setActiveLog, laps, updateStates }) {
   };
 
   const onFinish = async (values) => {
-    const promises = values.laps.map(async (value) => {
-      await createLap(values.Log, value);
-    });
-    await Promise.all(promises);
+    // Rows that were not saved stay in the form
+    const unsaved = [];
+    for (const lap of values.laps || []) {
+      try {
+        await request("api/lap/", "POST", { ...lap, log: values.Log });
+      } catch (error) {
+        message.error(error.message);
+        unsaved.push(lap);
+      }
+    }
+    form.setFieldsValue({ laps: unsaved });
+    setLapForm(unsaved);
     updateStates();
     logs.map((log) => {
       if (log.id === values.Log) {
@@ -195,49 +181,24 @@ function LapCreate({ logs, activeLog, setActiveLog, laps, updateStates }) {
     });
   };
 
-  const deleteLap = async (lap_id) => {
-    let ignore = false;
-
-    if (!ignore) {
-      // Wait for response
-      const response = await fetch(BASE_URL + `api/lap/${lap_id}`, {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("access")}`,
-        },
-      });
-      if (response.status !== 200) {
-        // Return null if the response is an error
-        return () => {
-          ignore = true;
-        };
-      }
-
-      return () => {
-        ignore = true;
-      };
-    }
-    return;
-  };
-
   const [loadings, setLoadings] = React.useState([]);
 
-  const enterLoading = (lap_id) => {
-    setLoadings((prevLoadings) => {
-      const newLoadings = [...prevLoadings];
-      newLoadings[lap_id] = true;
-      return newLoadings;
-    });
-
-    setTimeout(() => {
+  const handleDelete = async (lap_id) => {
+    const setLoading = (loading) =>
       setLoadings((prevLoadings) => {
         const newLoadings = [...prevLoadings];
-        newLoadings[lap_id] = false;
+        newLoadings[lap_id] = loading;
         return newLoadings;
       });
-      deleteLap(lap_id).then(() => updateStates());
-    }, 2000);
+
+    setLoading(true);
+    try {
+      await request(`api/lap/${lap_id}/`, "DELETE");
+    } catch (error) {
+      message.error(error.message);
+    }
+    setLoading(false);
+    updateStates();
   };
 
   return (
@@ -277,7 +238,7 @@ function LapCreate({ logs, activeLog, setActiveLog, laps, updateStates }) {
                   >
                     {logs.map((log) => (
                       <Option key={log.id} value={log.id}>
-                        {log.date.split("T")[0]}
+                        {localDay(log.date)}
                       </Option>
                     ))}
                   </Select>
@@ -378,15 +339,22 @@ function LapCreate({ logs, activeLog, setActiveLog, laps, updateStates }) {
                     </Tag>
                     {":  " + item.duration} min(s).
                   </Typography.Text>
-                  <Button
-                    danger
-                    id={item.id}
-                    type="text"
-                    size="small"
-                    icon={<DeleteOutlined />}
-                    loading={loadings[item.id]}
-                    onClick={() => enterLoading(item.id)}
-                  />
+                  <Popconfirm
+                    title="Delete this lap?"
+                    okText="Delete"
+                    onConfirm={() => {
+                      handleDelete(item.id);
+                    }}
+                  >
+                    <Button
+                      danger
+                      id={item.id}
+                      type="text"
+                      size="small"
+                      icon={<DeleteOutlined />}
+                      loading={loadings[item.id]}
+                    />
+                  </Popconfirm>
                 </>
               ) : null}
             </List.Item>

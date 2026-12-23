@@ -10,13 +10,15 @@ import {
   Divider,
   List,
   Tag,
+  Popconfirm,
+  message,
 } from "antd";
 import {
   MinusCircleOutlined,
   PlusOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
-import { BASE_URL } from "./Layout";
+import { request } from "./api";
 
 // Destructure
 const { Title } = Typography;
@@ -25,89 +27,39 @@ const { TextArea } = Input;
 function StrategyCreate({ strategies, updateStates }) {
   const [form] = Form.useForm();
 
-  const createStrategy = async (values) => {
-    let ignore = false;
-    if (!ignore) {
-      // Wait for response
-      const response = await fetch(BASE_URL + "api/strategy/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("access")}`,
-        },
-        body: JSON.stringify(values),
-      });
-      const data = await response.json();
-      if (response.status !== 200) {
-        // Return null if the response is an error
-        return () => {
-          ignore = true;
-          return null;
-        };
-      }
-
-      return () => {
-        ignore = true;
-        return data;
-      };
-    }
-    return;
-  };
-
   const onFinish = async (values) => {
-    const promises = values.strategies.map(async (value) => {
-      await createStrategy(value);
-    });
-    await Promise.all(promises);
-    await updateStates();
-  };
-
-  const deleteStrategy = async (strategy_id) => {
-    let ignore = false;
-
-    if (!ignore) {
-      // Wait for response
-      const response = await fetch(
-        `http://127.0.0.1:8000/api/strategy/${strategy_id}`,
-        {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
-          },
-        }
-      );
-      if (response.status !== 200) {
-        // Return null if the response is an error
-        return () => {
-          ignore = true;
-        };
+    // Rows that were not saved stay in the form
+    const unsaved = [];
+    for (const strategy of values.strategies || []) {
+      try {
+        await request("api/strategy/", "POST", strategy);
+      } catch (error) {
+        message.error(error.message);
+        unsaved.push(strategy);
       }
-
-      return () => {
-        ignore = true;
-      };
     }
-    return;
+    form.setFieldsValue({ strategies: unsaved });
+    await updateStates();
   };
 
   const [loadings, setLoadings] = React.useState([]);
 
-  const enterLoading = (strategy_id) => {
-    setLoadings((prevLoadings) => {
-      const newLoadings = [...prevLoadings];
-      newLoadings[strategy_id] = true;
-      return newLoadings;
-    });
-
-    setTimeout(() => {
+  const handleDelete = async (strategy_id) => {
+    const setLoading = (loading) =>
       setLoadings((prevLoadings) => {
         const newLoadings = [...prevLoadings];
-        newLoadings[strategy_id] = false;
+        newLoadings[strategy_id] = loading;
         return newLoadings;
       });
-      deleteStrategy(strategy_id).then(() => updateStates());
-    }, 2000);
+
+    setLoading(true);
+    try {
+      await request(`api/strategy/${strategy_id}/`, "DELETE");
+    } catch (error) {
+      message.error(error.message);
+    }
+    setLoading(false);
+    updateStates();
   };
 
   return (
@@ -199,14 +151,22 @@ function StrategyCreate({ strategies, updateStates }) {
                       {":  " + item.description}
                     </Typography.Text>
                   </div>
-                  <Button
-                    danger
-                    type="text"
-                    size="small"
-                    icon={<DeleteOutlined />}
-                    loading={loadings[item.id]}
-                    onClick={() => enterLoading(item.id)}
-                  />
+                  <Popconfirm
+                    title="Delete this strategy?"
+                    description="Its logs and laps are deleted too."
+                    okText="Delete"
+                    onConfirm={() => {
+                      handleDelete(item.id);
+                    }}
+                  >
+                    <Button
+                      danger
+                      type="text"
+                      size="small"
+                      icon={<DeleteOutlined />}
+                      loading={loadings[item.id]}
+                    />
+                  </Popconfirm>
                 </>
               ) : null}
             </List.Item>

@@ -12,6 +12,7 @@ import {
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import faker from 'faker';
+import { localDay } from './dates';
 
 ChartJS.register(
     CategoryScale,
@@ -82,7 +83,7 @@ function LapChart({ logs, laps, }) {
 
     const buildDatasets = async () => {
         let Datasets = [];
-        Datasets = logs.map((log) => { return new ChartData(log.id, log.date.split("T")[0], []) })
+        Datasets = logs.map((log) => { return new ChartData(log.id, localDay(log.date), []) })
         Datasets.forEach(data => {
             laps.map((lap) => {
                 if (parseInt(data.id) === parseInt(lap.log)) { data.data.push(lap.duration); }

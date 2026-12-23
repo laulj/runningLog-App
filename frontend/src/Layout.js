@@ -12,10 +12,9 @@ import LapChart from "./LapChart"
 import StrategyCreate from "./StrategyCreate"
 import LogCreate from "./LogCreate"
 import LapCreate from "./LapCreate"
+import { BASE_URL, errorText } from "./api"
 import { MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined, HomeOutlined, LineChartOutlined, FormOutlined } from "@ant-design/icons"
 import { Layout, Menu, Switch, Button, theme, Typography, Dropdown, Select, Result, Skeleton } from "antd"
-
-export const BASE_URL = "https://runninglog-app.onrender.com/"
 
 // Destructuring
 const { Header, Content, Footer, Sider } = Layout
@@ -76,15 +75,13 @@ function MyLayout({ currentTheme, changeTheme, configCSSManually }) {
                 body: JSON.stringify(values),
             })
             const data = await response.json()
-            // Store access and refresh tokens
-            handleAuthData(data)
             if (response.status !== 200) {
                 setLoginStatus({
                     status: false,
                     remember: loginStatus.remember,
                     username: null,
                     validateStatus: "error",
-                    errorMsg: "Wrong username or password.",
+                    errorMsg: response.status === 401 ? "Wrong username or password." : errorText(response.status, data),
                 })
                 // Return null if the response is an error
                 return () => {
@@ -92,6 +89,8 @@ function MyLayout({ currentTheme, changeTheme, configCSSManually }) {
                     return null
                 }
             }
+            // Store access and refresh tokens
+            handleAuthData(data)
             setLoginStatus({
                 status: true,
                 remember: loginStatus.remember,
@@ -201,8 +200,9 @@ function MyLayout({ currentTheme, changeTheme, configCSSManually }) {
 
     const updateStates = async () => {
         // Since the query states are chained, updater functions are used
-        await getStrategies()
-        if (activeStrat !== null) {
+        const selected = await getStrategies()
+        // When the selection has changed, the effect on activeStrat queries the rest
+        if (activeStrat !== null && selected === activeStrat) {
             // Query all logs respected with $activeStrat
             await getLogs()
             await getLaps()
@@ -218,7 +218,7 @@ function MyLayout({ currentTheme, changeTheme, configCSSManually }) {
 
         if (!ignore) {
             // Wait for response
-            const response = await fetch(BASE_URL + `api/lap?strategy=${activeStrat}`, {
+            const response = await fetch(BASE_URL + `api/lap/?strategy=${activeStrat}`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",
@@ -267,7 +267,7 @@ function MyLayout({ currentTheme, changeTheme, configCSSManually }) {
 
         if (!ignore) {
             // Wait for response
-            const response = await fetch(BASE_URL + `api/log?strategy=${activeStrat}`, {
+            const response = await fetch(BASE_URL + `api/log/?strategy=${activeStrat}`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",
@@ -313,7 +313,8 @@ function MyLayout({ currentTheme, changeTheme, configCSSManually }) {
                         distance: null,
                         duration: null,
                     }))
-                } else if (activeLog.id === null && data.length !== 0) {
+                } else if (!data.some((log) => log.id === activeLog.id)) {
+                    // Nothing is selected yet, or the selected log was deleted or belongs to another strategy
                     setActiveLog((prevActiveLog) => ({
                         id: data[0].id,
                         distance: data[0].distance,
@@ -374,14 +375,16 @@ function MyLayout({ currentTheme, changeTheme, configCSSManually }) {
                 if (data.length === 0) {
                     // Reset activeLog if no data
                     setActiveStrat(null)
-                } else if (activeStrat === null && data.length !== 0) {
+                    setLogs([])
+                    setLaps([])
+                    setActiveLog({ id: null, distance: null, duration: null })
+                } else if (!data.some((strategy) => strategy.id === activeStrat)) {
+                    // Nothing is selected yet, or the selected strategy was deleted
                     setActiveStrat(data[0].id)
+                } else {
+                    return activeStrat
                 }
-            }
-
-            return () => {
-                ignore = true
-                return data
+                return null
             }
         }
         return

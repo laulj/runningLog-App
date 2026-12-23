@@ -14,13 +14,16 @@ import {
   Divider,
   List,
   Tag,
+  Popconfirm,
+  message,
 } from "antd";
 import {
   MinusCircleOutlined,
   PlusOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
-import { BASE_URL } from "./Layout";
+import { request } from "./api";
+import { localDay } from "./dates";
 
 // Destructure
 const { Option } = Select;
@@ -54,7 +57,7 @@ function LogCreate({
     let msg = {};
 
     logs.map((log) => {
-      if (log.date.split("T")[0] === date) {
+      if (localDay(log.date) === date) {
         validity = false;
         msg = {
           validateStatus: "error",
@@ -101,7 +104,7 @@ function LogCreate({
               tempLogForm[index] = { date: null };
             } else {
               tempLogForm[index] = {
-                date: item.date.toISOString().split("T")[0],
+                date: item.date.format("YYYY-MM-DD"),
               };
             }
           } else {
@@ -111,7 +114,7 @@ function LogCreate({
           // Update item
           if (item !== undefined) {
             if ("date" in item) {
-              tempLogForm[index].date = item.date.toISOString().split("T")[0];
+              tempLogForm[index].date = item.date.format("YYYY-MM-DD");
             }
           }
         }
@@ -124,91 +127,52 @@ function LogCreate({
     storeLogFormValues(values);
   };
 
-  const createLog = async (strategy, values) => {
-    let ignore = false;
-    values.strategy = BASE_URL + `api/strategy/${strategy}/`;
-    if (!ignore) {
-      // Wait for response
-      const response = await fetch(BASE_URL + "api/log/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("access")}`,
-        },
-        body: JSON.stringify(values),
-      });
-      const data = await response.json();
-
-      if (response.status !== 200) {
-        // Return null if the response is an error
-        return () => {
-          ignore = true;
-          return null;
-        };
-      }
-
-      return () => {
-        ignore = true;
-        return data;
-      };
-    }
-    return;
-  };
-
   const onFinish = async (values) => {
-    const promises = values.logs.map(async (value) => {
-      const response = validateLogDate(value.date.toISOString().split("T")[0]);
-      if (response.validateStatus === "success") {
-        await createLog(values.Strategy, value);
+    // Rows that were not saved stay in the form
+    const unsaved = [];
+    for (const log of values.logs || []) {
+      const { validateStatus } = validateLogDate(log.date.format("YYYY-MM-DD"));
+      if (validateStatus !== "success") {
+        unsaved.push(log);
+      } else {
+        try {
+          await request("api/log/", "POST", {
+            ...log,
+            strategy: `/api/strategy/${values.Strategy}/`,
+            // Keeps the UTC offset, so that the server knows the runner's own day
+            date: log.date.format(),
+          });
+        } catch (error) {
+          message.error(error.message);
+          unsaved.push(log);
+        }
       }
-    });
-    await Promise.all(promises);
-    updateStates();
-  };
-
-  const deleteLog = async (log_id) => {
-    let ignore = false;
-
-    if (!ignore) {
-      // Wait for response
-      const response = await fetch(BASE_URL + `api/log/${log_id}`, {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("access")}`,
-        },
-      });
-      if (response.status !== 200) {
-        // Return null if the response is an error
-        return () => {
-          ignore = true;
-        };
-      }
-
-      return () => {
-        ignore = true;
-      };
     }
-    return;
+    form.setFieldsValue({ logs: unsaved });
+    setLogForm(
+      unsaved.map((log) => ({ date: log.date.format("YYYY-MM-DD") }))
+    );
+    updateStates();
   };
 
   const [loadings, setLoadings] = React.useState([]);
 
-  const enterLoading = (log_id) => {
-    setLoadings((prevLoadings) => {
-      const newLoadings = [...prevLoadings];
-      newLoadings[log_id] = true;
-      return newLoadings;
-    });
-
-    setTimeout(() => {
+  const handleDelete = async (log_id) => {
+    const setLoading = (loading) =>
       setLoadings((prevLoadings) => {
         const newLoadings = [...prevLoadings];
-        newLoadings[log_id] = false;
+        newLoadings[log_id] = loading;
         return newLoadings;
       });
-      deleteLog(log_id).then(() => updateStates());
-    }, 2000);
+
+    setLoading(true);
+    try {
+      await request(`api/log/${log_id}/`, "DELETE");
+    } catch (error) {
+      message.error(error.message);
+    }
+    setLoading(false);
+    updateStates();
   };
 
   return (
@@ -388,7 +352,7 @@ function LogCreate({
                 <>
                   <div className="d-flex flex-wrap align-items-center justify-content-between">
                     <Tag color="blue" style={{ fontSize: 12 }}>
-                      {item.date.split("T")[0]}
+                      {localDay(item.date)}
                     </Tag>
                     <Typography.Text style={{ fontSize: 12 }}>
                       Completed {item.distance}m in {item.duration}mins.
@@ -400,15 +364,23 @@ function LogCreate({
                   >
                     {item.note ? "Note: " + item.note : null}
                   </div>
-                  <Button
-                    danger
-                    id={item.id}
-                    type="text"
-                    size="small"
-                    icon={<DeleteOutlined />}
-                    loading={loadings[item.id]}
-                    onClick={() => enterLoading(item.id)}
-                  />
+                  <Popconfirm
+                    title="Delete this log?"
+                    description="Its laps are deleted too."
+                    okText="Delete"
+                    onConfirm={() => {
+                      handleDelete(item.id);
+                    }}
+                  >
+                    <Button
+                      danger
+                      id={item.id}
+                      type="text"
+                      size="small"
+                      icon={<DeleteOutlined />}
+                      loading={loadings[item.id]}
+                    />
+                  </Popconfirm>
                 </>
               ) : null}
             </List.Item>

@@ -1,6 +1,6 @@
 import React from "react";
 import { Form, Input, Modal, Typography, Result } from "antd";
-import { BASE_URL } from "./Layout";
+import { BASE_URL } from "./api";
 
 const UserCreateForm = ({
   logIn,

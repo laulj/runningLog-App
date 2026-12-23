@@ -1,17 +1,18 @@
 from django.shortcuts import render
 
-from django.shortcuts import (
-    render,
-    get_object_or_404,
-)
-
-from django.core.exceptions import ValidationError
-from django.utils.translation import gettext_lazy as _
-
 from .models import User, Strategy, Log, Lap
 
 from rest_framework import viewsets, permissions
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework_simplejwt.views import TokenObtainPairView
 from backend.serializers import RegisterSerializer, StrategySerializer, LogSerializer, LapSerializer
+
+class LoginView(TokenObtainPairView):
+    """
+    Return the access and refresh tokens, with a limit on login attempts.
+    """
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
 
 class RegisterView(viewsets.ModelViewSet):
     queryset = User.objects.all()
@@ -72,16 +73,8 @@ class LogViewSet(viewsets.ModelViewSet):
         return None
 
     def perform_create(self, serializer):
-        strategy = self.request.data.get('strategy').split('/')[-2]
-        date = self.request.data.get('date').split('T')[0]
-        queryset = Log.objects.filter(user=self.request.user, strategy=get_object_or_404(Strategy, pk=strategy))
+        serializer.save(user=self.request.user)
 
-        if serializer.is_valid():
-            for query in queryset:
-                if query.date.strftime("%Y-%m-%d") == date:
-                    raise ValidationError('Repeated date')
-            serializer.save(user=self.request.user)
-        
 class LapViewSet(viewsets.ModelViewSet):
     """
     API endpoint that allows strategies to be viewed or edited.
@@ -110,12 +103,7 @@ class LapViewSet(viewsets.ModelViewSet):
         return None
 
     def perform_create(self, serializer):
-        log = Log.objects.get(pk=self.request.data.get('log'))
-        laps = Lap.objects.filter(log=log)
-        for lap in laps:
-            if lap.order == self.request.data.get('order'):
-                raise ValidationError('Lap already exists')
-        serializer.save(user=self.request.user, log=log)
+        serializer.save(user=self.request.user)
 
 def index(request):
     return render(request, "backend/index.html")
