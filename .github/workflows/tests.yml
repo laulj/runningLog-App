@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   server:
-    name: New server
+    name: Server
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: server } }
     steps:
@@ -33,7 +33,7 @@ jobs:
         run: python manage.py test -v 2
 
   screens:
-    name: New screens
+    name: Screens
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -92,31 +92,3 @@ jobs:
           curl -fsS -b jar $app/api/runs | tee after.json
           grep -q '"laps": \[312, 308\]' after.json
           docker compose exec -T app python manage.py demo
-
-  # The app as it is today. This job goes when the new screens replace it.
-  old:
-    name: Current app
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.11" # the newest that its pinned packages were built for
-          cache: pip
-          cache-dependency-path: requirements.txt
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: pip install -r requirements.txt
-      - name: Server tests
-        run: |
-          python manage.py makemigrations backend
-          python manage.py test -v 2
-      - name: Screen tests
-        if: ${{ !cancelled() }}
-        working-directory: frontend
-        run: |
-          npm ci --no-audit --no-fund
-          npm test
