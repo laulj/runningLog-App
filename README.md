@@ -1,173 +1,114 @@
-# CS50 Final Project - Running Log App
+# Running Log
 
-#### Description:
+Keep the distance, time and laps of every run, and watch your pace improve.
 
-Running Log is a final project submission with respect to **CS50’s Introduction to Computer Science**.
+- **Home:** each month as a calendar, with total distance, time and average pace.
+- **Runs:** every run with its laps, to add, change and delete. Time is typed as 25:30.
+- **Charts:** the latest distances, and laps lined up by position so that sessions can be compared.
+- **Strategies:** a name for each way you train, to look at one or all of them.
+- **Your data:** all your runs as a CSV file at any time.
 
-## Documentation
+It works on a phone, in light and dark, and by keyboard. It started as the final project for CS50’s
+Introduction to Computer Science.
 
-### Specifications
+## Run it
 
-- **Landing**: Visitors who are not authenticated should see a landing page that introduces the application, summarises the features of the **Home**, **Chart**, and **Add** views, and offers the **Create Free Account** and **Sign In** actions.
+You need [Docker](https://docs.docker.com/get-started/get-docker/).
 
-- **Register & Login**: Users must be able to register new account and login with those that are already created.
-- **Home**: For authenticated users, the **Home** button in the left navigation panel should display two components from a specific running strategy:
+```bash
+git clone https://github.com/laulj/runningLog-App.git
+cd runningLog-App
+docker compose up
+```
 
-  - running log statistics containing the total distance travelled, the total time spent, and the average speed, and
-  - a calendar to summarize the running statstics over the month.
+Then open http://localhost:8000 and create an account. To look around with sample runs first, make the demo
+account, which prints its password:
 
-  Furthermore, user should be able to toggle between different strategies and the aforementioned data should change accordingly.
+```bash
+docker compose exec app python manage.py demo
+```
 
-- **Chart**: For authenticated users, the **Chart** button in the left navigation panel should display two components from a specific running strategy:
-  - a histogram graphed with distance travelled againsts the date, and
-  - the time to completion for each lap againsts the nth-lap is plotted for each log.
-- **Add**: For authenticated users, the **Add** link in the left navigation panel display a view with three sections:
-  - strategies, logs, and laps are displayed where each section:
-    - displays the available strategies, logs, and laps respectively,
-    - include the **add** and **delete** actions for each of the strategy, log, and lap.
-    - Additionally, **add** action should be handle multiple entries per submit.
-  - In the Log section, user should be able to switch between strategies to display the corresponding logs and laps, and
-  - In the Lap section, user should be able to switch between logs to display the corresponding laps,
-- **Dark theme**: User should be able to click on a button on the left navigation panel to switch between light and dark theme. The default theme should adapt the browser theme.
+| To | Run |
+| --- | --- |
+| Update | `git pull && docker compose up --build` |
+| Back up the data into `./backup` | `docker compose stop && docker compose cp app:/data ./backup && docker compose start` |
+| Make an account for `/admin/` | `docker compose exec app python manage.py createsuperuser` |
 
-### Design Methodology
+Accounts and runs are kept in a Docker volume, so they survive an update. `docker compose down --volumes`
+erases them.
 
-Running Log is a single page [React](https://react.dev/ "React") web application designed with [Ant Design](https://ant.design "Ant Design"), [Bootstrap 5](https://getbootstrap.com/ "Bootstrap 5"), and [Django](https://www.djangoproject.com/ "Django") backend along with [Django REST framework](https://www.django-rest-framework.org/ "Django REST framework").
+## How it is built
 
-### File Structure
+One Django program answers for both the screens and the data, and keeps everything in one SQLite file.
 
-- backend/
-  - static/
-  - templates/
-  - forms.py # _Django modelforms_
-  - storage_backend.py # _S3 Boto Storage class, declared to store static files to Amazon S3 bucket in production_
-- frontend/ #_Create-react-app_
-- media/ # _Dir. for media files_
-- runningApp/ # _Django App_
-  - jwt.py # _JSON Web Token utilities script_
-- static/ # _Dir. for Django collected staticfiles_
-- manage.py
-- .gitignore
-- LICENSE
-- requirements.txt # _Package Dependencies_
+| Part | What it is |
+| --- | --- |
+| `server/accounts/` | Accounts, and signing in with a session cookie |
+| `server/training/` | Strategies, runs with their laps, totals and the CSV file |
+| `server/config/` | Settings, and what every address under `/api/` shares |
+| `web/src/pages/`, `web/src/parts/` | The screens, in React and TypeScript, built with Vite |
+| `web/src/kit/` | Components and look, copied from two private design repositories ([more](web/src/kit/README.md)) |
 
-## How to run the application
+Why it is built this way: [docs/decisions.md](docs/decisions.md).
 
-### Development
+## Work on it
 
-1.  While in the dir. `root`:
-    1.      Create a virtual env, `python3 -m venv venv`,
-    2.      Activate the venv, `source venv/bin/activate`,
-    3.      Install the requirements, `pip3 install -r requirements.txt`,
-2.  `cd` to dir. `frontend/`, run `npm install`,
-3.  while in dir. `frontend/`, run `npm run collect` to collect the bundled static files to `static/`.
-4.  In the dir. `root`, create a file named `.env` with the line `DEBUG=True`, then run:
-    1.      `python3 manage.py makemigrations backend`,
-    2.      `python3 manage.py migrate`, and
-    3.      `python3 manage.py runserver`.
+You need Python 3.14 and Node 24.
 
-The application then answers at http://127.0.0.1:8000 and needs no online service. The first `makemigrations` creates `backend/migrations/`, which should be committed together with any later change to `models.py`.
+```bash
+cd server
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python manage.py migrate
+DEBUG=True .venv/bin/python manage.py runserver
+```
 
-To work on the frontend with live reload, keep the backend running and run `npm start` in dir. `frontend/`. It passes the API requests on to port 8000.
+In a second terminal, start the screens, which reload as you edit them:
 
-### Tests
+```bash
+cd web
+npm ci
+npm run dev             # http://localhost:5173
+```
 
-- Backend: `python3 manage.py test` in the dir. `root`, after `makemigrations`.
-- Frontend: `npm test` in dir. `frontend/`.
+`npm run build` puts the screens where Django serves them itself, at http://localhost:8000.
 
-### Settings
+## Tests
 
-All of them are optional, and are read from the environment or from `.env`.
+```bash
+cd server && .venv/bin/python manage.py test
 
-- `DEBUG`: `True` for development. Off by default.
-- `SECRET_KEY`: signs the login tokens. Without it, a key is created on the first start and kept in `.secret_key`, which must stay private.
-- `ALLOWED_HOSTS`, `CORS_ORIGIN_WHITELIST`, `CSRF_TRUSTED_ORIGINS`: comma-separated addresses, for use on a server.
-- `NUM_PROXIES`: the number of proxies in front of the application, so that the limit of 10 login attempts per minute is counted per visitor.
-- `REACT_APP_API_URL`: read when the frontend is built. Only needed if the API is at another address than the page.
+cd web
+npm test                # dates, times and distances
+npm run build           # checks the types too
+E2E_PYTHON=../server/.venv/bin/python npm run e2e    # the whole app in Chrome, on a computer and a phone
+```
 
-## File Functionality
+The browser tests need a build first, and use a database of their own. GitHub runs all of this on every
+pull request.
 
-A description of what is contained in each file.
+## The API
 
-### Frontend
+Distances are whole metres and times are whole seconds. Errors look like
+`{"error": "…", "fields": {"distance_m": ["…"]}}`. All addresses start with `/api/`.
 
-1. Layout.js
+| Address | What it does |
+| --- | --- |
+| `GET session` | Who is signed in, and the token that changes send back as `X-CSRFToken` |
+| `POST login`, `logout`, `register` | Sign in, sign out, or make an account |
+| `GET, POST strategies` · `PUT, DELETE strategies/1` | Deleting a strategy keeps its runs |
+| `GET, POST runs` · `GET, PUT, DELETE runs/1` | A run is saved together with its laps, or not at all |
+| `GET summary` | Runs, distance, time, average pace, longest run and fastest 5 km |
+| `GET export.csv` | Every run as a table |
 
-The highest-level react component. While the user is not authenticated, it renders `LandingPage` instead of the app views, and the three menu items, **Home**, **Chart**, and **Add**, are only displayed once the user is logged in:
+`runs` and `summary` take `?month=2026-12` and `?strategy=1`, or `?strategy=none`.
 
-- **Home**: composed of `OverallStats` and `MyCalendar`,
-- **Chart**: composed of `LogChart` and `LapChart`,
-- **Add**: composed of `LogCreate` and `LapCreate`,
+## Settings
 
-Nonetheless, `LoginForm` and `RegisterForm` to log and register user in respectively are also included.
+All are optional, and read from the environment or a `.env` file in `server/`: `DEBUG`, `SECRET_KEY`,
+`SECRET_KEY_FILE`, `DATABASE_PATH`. On a server with a public address also set `ALLOWED_HOSTS`,
+`CSRF_TRUSTED_ORIGINS`, `HTTPS=True` and `NUM_PROXIES`, the number of web servers in front of the app.
 
-2. LandingPage.js
+## License
 
-`LandingPage` is displayed to visitors who are not logged in. It introduces the application with a hero section and the **Create Free Account** and **Sign In** actions, then summarises the features of the **Home**, **Chart**, and **Add** views along with the light and dark themes. The **Create Free Account** action opens the registration modal of `RegisterForm`, while **Sign In** opens the login dropdown in the header.
-
-3. LoginForm.js
-
-`LoginForm` is responsible for logging user in by acquiring the _access_ and _refresh_ token defined in `jwt.py`. Furthermore, if user chooses the _Remember me_ option, the choice will be stored in a React Hook, and refer to it again. In other words, if `loginStatus.remember` is not `false`, the username field in the login form will be pre-populated with the previous username.
-Besides, if the user is authenticated, the returned _tokens_ will be stored in the _localStorage_.
-
-4. RegisterForm.js
-
-`RegisterForm` is a Modal component with frontend form validations written for user registration.
-
-5. OverallStats.js
-
-`OverallStats` is a React component to display the totalled statistics of a running strategy of
-
-- total distance travelled in meters,
-- total time spents in minutes, and
-- average speed in kilometers per hour,
-
-while the statistics are animated using `react-countup`. Furthermore, the aforementioned statistics will change as the selected running strategy changed.
-
-6. Calendar.js
-
-The purpose of `Calendar` is to provide an overview, and to summarize which day had the user exercised and the statistics on that day respectively.
-
-7. LogChart.js
-
-`LogChart` is a histogram implemented using `chart` and `react-chartjs-2` charted with the distance ran againsts the date to provide the user an overall view of the performance on each day. Furthermore, the histogram bar color is randomized using `faker`.
-
-8. LapChart.js
-
-Implemented using the same npm packages, but with a linear graph plotted with the time to complete each lap againsts the lap for each log.
-
-9. StrategyCreate.js, LogCreate.js, LapCreate.js
-
-`StrategyCreate`, `LogCreate`, and `LapCreate` are forms for adding and removing running strategies or plans, logs, and laps respectively.
-
-### Backend
-
-Django python files
-
-1. models.py
-
-- User:
-  - Validate username and email in case-insensitive manner.
-- Strategy:
-  - Model to store user's running strategy information.
-  - This allows user to conjure multiple strategies by adjusting the running pace, endurance, etc... to record the improvements.
-  - Validate the "name" field with ASCIIUsernameValidator to eliminates all the other possible characters.
-- Log:
-  - Model to store user's running log, where each log represents one training session.
-- Lap:
-  - Optional. A model to store user's running lap, where each log could contain multiple laps. By recording the duration needed to complete each lap, user could understand the changes in pace between laps.
-
-2. serializers.py
-
-Model serializers for user, strategy, log, and lap.
-
-#### API Route
-
-- "api/token/" - Return `access` and `refresh` tokens if user is authentic.
-- "api/register/" - To register a user.
-- "api/strategy/" - If authenticated, return all strategies from the user.
-- "api/strategy/id" - If authenticated, remove the strategy with id = id.
-- "api/log/" - If authenticated, return all logs for a specific stragegy from the user.
-- "api/log/id" - If authenticated, remove the log with id = id.
-- "api/lap/" - If authenticated, return all laps for a specific log from the user.
-- "api/lap/id" - If authenticated, remove the lap with id = id.
+See [LICENSE](LICENSE).

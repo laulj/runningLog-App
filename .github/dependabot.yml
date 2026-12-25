@@ -1,0 +1,18 @@
+# One grouped pull request a month for each. Security fixes still arrive as soon as they are published.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /server
+    schedule: { interval: monthly }
+    groups: { python: { patterns: ["*"] } }
+    ignore: # stay on the long-term 5.2 release until 6.2, the next one
+      - dependency-name: django
+        versions: [">=5.3, <6.2"]
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: monthly }
+    groups: { javascript: { patterns: ["*"] } }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ["*"] } }
