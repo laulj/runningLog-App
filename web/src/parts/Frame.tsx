@@ -19,7 +19,9 @@ export function Frame({ user }: { user: User }) {
   const { pathname, search } = useLocation();
   const main = useRef<HTMLElement>(null);
   const bar = useRef<HTMLElement>(null);
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   useEffect(() => {
     const nav = bottomNav(bar.current!);
     return () => nav.destroy();

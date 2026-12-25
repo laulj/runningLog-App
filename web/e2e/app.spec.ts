@@ -7,7 +7,7 @@ test.beforeEach(({ page }) => page.clock.setFixedTime(NOW));
 test('a run with laps lands on its own day, is changed, and is deleted', async ({ page }) => {
   await register(page);
   await page.getByRole('link', { name: 'Add run' }).first().click();
-  await expect(page.getByLabel('Day')).toHaveValue('2026-12-24');
+  await expect(page.getByLabel('Day', { exact: true })).toHaveValue('2026-12-24');
   await page.getByLabel('Distance in km').fill('5');
   await page.getByLabel('Time').fill('25:30');
   await expect(page.getByText('5:06 a kilometre')).toBeVisible();
