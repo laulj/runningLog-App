@@ -1,0 +1,154 @@
+/* Button: an action. Neutral by default; data-variant primary | ghost | danger; data-size sm | md | lg;
+ * data-block takes the container's width; data-icon-only is square. aria-busy="true" shows a spinner
+ * and keeps the label, so the width does not jump. Disable with the disabled attribute.
+ *
+ *   <button class="ui-button" data-variant="primary" data-size="lg" data-block>Review swap</button>
+ *
+ * Theming (public, read with defaults):
+ *   --ui-button-h-sm  --ui-button-h-md  --ui-button-h-lg  --ui-button-pad  --ui-button-radius
+ *   --ui-button-border  --ui-button-font  --ui-button-weight  --ui-button-stretch
+ *   --ui-button-bg  --ui-button-ink  --ui-button-hover-bg  --ui-button-press-bg  --ui-button-press-scale
+ *   --ui-button-press-shift (how far it goes down, at once, as its shadow does; a ghost has no shadow and stays)
+ *   --ui-button-danger-bg  --ui-button-danger-ink  --ui-button-danger-border  --ui-button-danger-hover
+ *   --ui-button-disabled-bg  --ui-button-disabled-ink  (and -sm / -lg forms of pad and font)
+ *   --ui-button-shadow  --ui-button-press-shadow: listed beside the focus ring, so no shadow is
+ *   0 0 #0000, never none. An inset shadow gives a button a side in any fill:
+ *   inset 0 -4px 0 rgb(0 0 0 / 32%). Ghost and disabled buttons have none.
+ */
+@layer ui-components {
+  .ui-button {
+    --_shift: var(--ui-button-press-shift, 0px);
+    --_h: var(--ui-button-h-md, var(--ui-control-h-md));
+    --_bg: var(--ui-button-bg, var(--ui-surface));
+    --_ink: var(--ui-button-ink, var(--ui-ink));
+    --_hover: var(--ui-button-hover-bg, var(--ui-surface-2));
+    --_press: var(--ui-button-press-bg, var(--ui-surface-3));
+    --_border: var(--ui-button-border, var(--ui-border-control, var(--ui-hairline) solid var(--ui-line-strong)));
+    --_shadow: var(--ui-button-shadow, 0 0 #0000);
+    --_press-shadow: var(--ui-button-press-shadow, var(--ui-button-shadow, 0 0 #0000));
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-2);
+    min-height: var(--_h);
+    padding: 0 var(--ui-button-pad, var(--ui-space-4));
+    border: var(--_border);
+    border-radius: var(--ui-button-radius, var(--ui-radius-control));
+    box-shadow: var(--_shadow);
+    background: var(--_bg);
+    color: var(--_ink);
+    font-family: inherit;
+    font-size: var(--ui-button-font, var(--ui-text-label));
+    font-weight: var(--ui-button-weight, var(--ui-weight-medium));
+    font-stretch: var(--ui-button-stretch, 100%);
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    transition:
+    transform var(--ui-dur-press) var(--ui-ease-out),
+    background-color var(--ui-dur-fast) var(--ui-ease-out),
+    border-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-button[data-size='sm'] {
+    --_h: var(--ui-button-h-sm, var(--ui-control-h-sm));
+    padding-inline: var(--ui-button-pad-sm, var(--ui-space-3));
+  }
+  .ui-button[data-size='lg'] {
+    --_h: var(--ui-button-h-lg, var(--ui-control-h-lg));
+    padding-inline: var(--ui-button-pad-lg, var(--ui-space-6));
+    font-size: var(--ui-button-font-lg, var(--ui-text-body));
+  }
+  .ui-button[data-block] {
+    display: flex;
+    width: 100%;
+  }
+  .ui-button[data-icon-only] {
+    width: var(--_h);
+    padding: 0;
+  }
+  .ui-button[data-variant='primary'] {
+    --_bg: var(--ui-accent);
+    --_ink: var(--ui-accent-ink);
+    --_hover: var(--ui-accent-hover);
+    --_press: var(--ui-accent-press);
+    --_border: var(--ui-hairline) solid transparent;
+  }
+  .ui-button[data-variant='ghost'] {
+    --_bg: transparent;
+    --_ink: var(--ui-ink-2);
+    --_border: var(--ui-hairline) solid transparent;
+    --_shadow: 0 0 #0000;
+    --_press-shadow: 0 0 #0000;
+    --_shift: 0px;
+  }
+  .ui-button[data-variant='danger'] {
+    --_bg: var(--ui-button-danger-bg, var(--ui-surface));
+    --_ink: var(--ui-button-danger-ink, var(--ui-bad));
+    --_hover: var(--ui-button-danger-hover, var(--ui-bad-weak));
+    --_press: var(--ui-button-danger-press, var(--ui-bad-weak));
+    --_border: var(--ui-button-danger-border, var(--ui-hairline) solid var(--ui-bad-line));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-button:hover:not(:disabled, [aria-busy='true']) {
+      background: var(--_hover);
+    }
+  }
+  .ui-button:active:not(:disabled, [aria-busy='true']) {
+    --_shadow: var(--_press-shadow);
+    background: var(--_press);
+    transform: scale(var(--ui-button-press-scale, 0.98));
+    translate: 0 var(--_shift);
+  }
+  /* Gone down, it still answers where it was: a press on its top edge would else end beside it and click nothing. */
+  .ui-button:active:not(:disabled, [aria-busy='true'])::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--_shift)) 0 0;
+  }
+  .ui-button:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring), var(--_shadow);
+  }
+  .ui-button:disabled {
+    --_shadow: 0 0 #0000;
+    background: var(--ui-button-disabled-bg, var(--ui-surface-3));
+    color: var(--ui-button-disabled-ink, var(--ui-muted));
+    border-color: transparent;
+    cursor: not-allowed;
+  }
+  .ui-button[aria-busy='true'] {
+    cursor: progress;
+  }
+  .ui-button[aria-busy='true']::before {
+    content: '';
+    flex: none;
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: ui-spin 0.8s linear infinite;
+  }
+  /* Square: the spinner takes the icon's place, there is no room for both. */
+  .ui-button[data-icon-only][aria-busy='true'] > svg {
+    display: none;
+  }
+  @keyframes ui-spin { to { rotate: 1turn; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-button {
+      transition: background-color var(--ui-dur-fast) var(--ui-ease-out);
+    }
+    .ui-button:active:not(:disabled) {
+      transform: none;
+    }
+    .ui-button[aria-busy='true']::before {
+      animation-duration: 2.4s;
+    }
+  }
+}

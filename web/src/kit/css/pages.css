@@ -1,0 +1,162 @@
+/* What every page has: its head, its rows, the question before an act, a refusal. Where things go, no colour. */
+@layer ui-tokens, ui-theme, ui-base, ui-components, ui-utilities, app-kit;
+@layer app-kit {
+  .ak-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--ui-space-3) var(--ui-space-6);
+    margin-block-end: var(--ui-space-5);
+  }
+  .ak-head > div:first-child {
+    flex: 1 1 20rem;
+    min-width: 0;
+  }
+  .ak-head h1 {
+    margin: 0;
+    font-family: var(--ui-font-title, inherit);
+    font-stretch: var(--ui-title-stretch, inherit);
+    font-size: var(--ak-title-size);
+    font-weight: var(--ak-title-weight);
+    letter-spacing: var(--ak-title-track);
+    line-height: var(--ak-title-leading);
+    text-wrap: balance;
+  }
+  .ak-head p {
+    max-width: 64ch;
+    margin: var(--ui-space-1-5) 0 0;
+    color: var(--ak-head-ink-2);
+    text-wrap: pretty;
+  }
+  .ak-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-2);
+  }
+  /* A hint is read as the rest is, in whatever field an app puts it. */
+  .ui-input::placeholder {
+    color: var(--ui-muted);
+  }
+  /* The keyboard going up stops under the columns' names, not behind them. */
+  .ui-table-wrap {
+    scroll-padding-block-start: var(--ui-row-h);
+  }
+  /* The way into a record is pressed anywhere in its cell, and anywhere on its card; the row's buttons lie above it. */
+  .ui-table [data-main] > :is(a, button)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .ui-table [data-acts] > * {
+    position: relative;
+    z-index: 1;
+  }
+  /* A row's buttons stay in reach at the end, as its name does at the start, while the columns between scroll. */
+  .ui-table > * > tr > [data-acts] {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 1;
+  }
+  .ui-table > thead > tr > [data-acts] {
+    z-index: 3;
+  }
+  /* The row takes the keyboard when an act took away its button. The usual ring would lie under its cells. */
+  .ui-table > tbody > tr:focus-visible {
+    outline: var(--ui-space-0-5) solid var(--ui-accent);
+    outline-offset: calc(-1 * var(--ui-space-0-5));
+    box-shadow: none;
+  }
+  @container ui-table (width >= 36rem) {
+    .ui-table td[data-main]:not(:first-child) {
+      position: relative;
+    }
+    /* A row that is named by its number. */
+    .ui-table [data-main][data-num] > * {
+      margin-inline-start: auto;
+    }
+    /* The first cell stays in place while the others scroll, so it lies above the row and draws its own part. */
+    .ui-table > tbody > tr:focus-visible > :first-child {
+      box-shadow:
+      inset var(--ui-space-0-5) var(--ui-space-0-5) var(--ui-accent),
+      inset 0 calc(-1 * var(--ui-space-0-5)) var(--ui-accent);
+    }
+  }
+  .ui-table time {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  /* As cards: a time is one line again, and what is only for a wide screen stays away. */
+  @container ui-table (width < 36rem) {
+    :not([data-phone='scroll']) > .ui-table [data-wide] {
+      display: none;
+    }
+    :not([data-phone='scroll']) > .ui-table time small {
+      display: inline;
+    }
+    /* The card's title. Static, so that its way in reaches over the whole card. */
+    :not([data-phone='scroll']) > .ui-table td[data-main] {
+      position: static;
+      font-weight: var(--ui-weight-semibold);
+    }
+    :not([data-phone='scroll']) > .ui-table [data-main] > :is(a, button) {
+      font-weight: inherit;
+    }
+    :not([data-phone='scroll']) > .ui-table > tbody > tr > [data-acts] {
+      position: static;
+      border: 0;
+    }
+    /* The small line under a card's name is no name. */
+    :not([data-phone='scroll']) > .ui-table > tbody > tr > [data-main] small {
+      font-weight: var(--ui-weight-regular);
+    }
+  }
+  @media (width < 900px) {
+    /* The same line for every page's title, with room at its end for a list's sign to refresh. */
+    .ak-head {
+      position: relative;
+    }
+    .ak-head h1 {
+      display: flex;
+      align-items: center;
+      min-height: var(--ui-control-h-md);
+    }
+    .ak-head p {
+      margin-block-start: var(--ui-space-1);
+    }
+    .ak-row:not(:has(> :not(.ak-refresh))) {
+      display: contents;
+    }
+    /* What else stands there has a line of its own under the title, clear of the sign. */
+    .ak-head > .ak-row {
+      flex-basis: 100%;
+    }
+  }
+  /* A line above it once something has passed there, and one below it while there is more. */
+  @supports (animation-timeline: scroll()) {
+  }
+  .ak-says {
+    margin: 0;
+    color: var(--ui-ink-2);
+    text-wrap: pretty;
+  }
+  /* It has the focus to be read from its beginning, and nothing can be done with it. */
+  .ak-says:focus {
+    outline: none;
+  }
+  .ak-says > p {
+    margin: 0 0 var(--ui-space-4);
+  }
+  .ak-answers {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    justify-content: end;
+    gap: var(--ui-space-2);
+  }
+  @media (width < 30rem) {
+    .ak-answers > * {
+      flex: 1 1 calc(50% - var(--ui-space-1));
+    }
+  }
+}

@@ -1,0 +1,84 @@
+/* Popover, menu, listbox: panels that float by their trigger. All three are native popovers
+ * (the popover attribute): Escape and a click outside close them, and they never make the rest of
+ * the page inert, so a wallet's own window (MetaMask's QR, WalletConnect) stays clickable.
+ * Close a panel before an action in it opens a wallet prompt: the open panel is in the top layer.
+ *
+ *   <button popovertarget="fees" class="ui-button">Fees</button>
+ *   <div id="fees" popover class="ui-popover">…</div>
+ *
+ * Placed by CSS anchor positioning (the invoker is the anchor), below and aligned to the trigger's
+ * start, flipping when there is no room. data-align="end" aligns the ends. popover() in the JS entry
+ * places it where anchor positioning is missing; menu() and select() add their keyboard models.
+ *
+ * Inside a menu: role="menuitemcheckbox" / "menuitemradio" rows show a check or a dot at their end
+ * while aria-checked="true"; a submenu (a .ui-menu popover right after its row) lies beside the row
+ * and the row carries a chevron (menu() wires both).
+ *
+ * Theming: --ui-popover-bg  --ui-popover-border  --ui-popover-radius  --ui-popover-shadow
+ *   --ui-popover-pad  --ui-popover-gap  --ui-popover-width  --ui-popover-max-h
+ *   --ui-menu-pad  --ui-menu-item-h  --ui-menu-item-pad  --ui-menu-item-radius  --ui-menu-item-weight
+ *   --ui-menu-item-font  --ui-menu-hover-bg  --ui-menu-min-w
+ */
+@layer ui-components {
+  .ui-popover {
+    position: fixed;
+    inset: auto;
+    margin: var(--ui-popover-gap, var(--ui-space-1-5)) 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    max-height: min(var(--ui-popover-max-h, 360px), calc(100dvh - 16px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: var(--ui-popover-border, var(--ui-border-overlay, var(--ui-hairline) solid var(--ui-line)));
+    border-radius: var(--ui-popover-radius, var(--ui-radius-overlay));
+    background: var(--ui-popover-bg, var(--ui-surface));
+    color: var(--ui-ink);
+    box-shadow: var(--ui-popover-shadow, var(--ui-shadow-overlay));
+    opacity: 0;
+    scale: 0.96;
+    transition:
+    opacity var(--ui-dur-fast) var(--ui-ease-out),
+    scale var(--ui-dur-fast) var(--ui-ease-out),
+    display var(--ui-dur-fast) allow-discrete,
+    overlay var(--ui-dur-fast) allow-discrete;
+  }
+  :is(.ui-popover, .ui-menu, .ui-listbox)[data-align='end'] {
+    position-area: block-end span-inline-start;
+  }
+  :is(.ui-popover, .ui-menu, .ui-listbox):popover-open {
+    opacity: 1;
+    scale: 1;
+  }
+  @starting-style {
+    :is(.ui-popover, .ui-menu, .ui-listbox):popover-open {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  /* Placed by the script (no anchor positioning): it sets top and left. */
+  :is(.ui-popover, .ui-menu, .ui-listbox)[data-placed] {
+    margin: 0;
+    position-area: none;
+    position-try-fallbacks: none;
+  }
+  .ui-popover {
+    width: var(--ui-popover-width, min(320px, calc(100vw - 32px)));
+    padding: var(--ui-popover-pad, var(--ui-space-3) var(--ui-space-4));
+    font-size: var(--ui-text-label);
+    line-height: var(--ui-leading-body);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-popover {
+      scale: 1;
+      transition:
+      opacity var(--ui-dur-fast) linear,
+      display var(--ui-dur-fast) allow-discrete,
+      overlay var(--ui-dur-fast) allow-discrete;
+    }
+    @starting-style {
+      :is(.ui-popover, .ui-menu, .ui-listbox):popover-open {
+        scale: 1;
+      }
+    }
+  }
+}

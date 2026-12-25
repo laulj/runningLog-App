@@ -1,0 +1,388 @@
+/* The website kit's sections.css, held inside .site so that its reading sizes do not reach the console. */
+@layer ui-tokens, ui-theme, ui-base, ui-components, ui-utilities, app-kit, structures, site;
+@layer ui-tokens {
+  .site {
+    --site-width: 1180px;
+    --site-gutter: clamp(20px, 5vw, 56px);
+    --site-air: clamp(60px, 9vw, 116px);
+    --site-edge: max(var(--site-gutter), calc((100% - var(--site-width)) / 2));
+    --site-font-display: var(--ui-font-sans);
+    --site-display: clamp(2.5rem, 1.55rem + 3.7vw, 4.25rem);
+    --site-display-weight: 700;
+    --site-display-leading: 1.06;
+    --site-display-track: -0.015em;
+    --site-h2: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+    --site-h3: 1.25rem;
+    --site-lead: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem);
+    --site-brand: 1.25rem;
+    --site-link: var(--ui-accent);
+    --site-rule: 1px solid var(--ui-ink);
+    --site-soft-bg: var(--ui-surface-2);
+    --site-strong-bg: var(--ui-ink);
+    --site-strong-ink: var(--ui-bg);
+    /* Photos and what lies on them. The lift is the same elevation dial as on shared-ui's cards, for bigger things. */
+    --site-photo-radius: var(--ui-radius-panel);
+    --site-lift: 0 2px 6px color-mix(in srgb, var(--ui-shadow-tint) calc(7% * var(--ui-elevation-strength)), transparent),
+    0 26px 56px -14px color-mix(in srgb, var(--ui-shadow-tint) calc(26% * var(--ui-elevation-strength)), transparent);
+    /* The parts of a drawn system, from the one people touch down to the outside world. */
+    --site-part-1: var(--ui-accent);
+    --site-part-1-ink: var(--ui-accent-ink);
+    --site-part-2: var(--ui-surface-3);
+    --site-part-2-ink: var(--ui-ink);
+    --site-part-3: var(--ui-muted);
+    --site-part-3-ink: var(--ui-bg);
+    --site-part-4: var(--ui-ink);
+    --site-part-4-ink: var(--ui-bg);
+    /* Reading sizes: shared-ui's defaults are for dense app screens. */
+    --ui-text-body: 1.0625rem;
+    --ui-text-label: 1rem;
+    --ui-leading-body: 1.6;
+    --ui-control-h-md: 44px;
+    --ui-control-h-lg: 52px;
+  }
+}
+@layer site {
+  .site {
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      overflow-x: clip;
+    }
+    picture {
+      display: contents;
+    }
+    source {
+      display: none;
+    }
+    /* or it takes a cell of its own in a grid */
+    img {
+      display: block;
+      max-width: 100%;
+    }
+    h1,
+    h2,
+    h3,
+    p,
+    ul,
+    ol,
+    dl,
+    dd,
+    figure {
+      margin: 0;
+      padding: 0;
+    }
+    ul,
+    ol {
+      list-style: none;
+    }
+    h1,
+    h2,
+    .brand {
+      font-family: var(--site-font-display);
+    }
+    h1,
+    h2 {
+      font-weight: var(--site-display-weight);
+      letter-spacing: var(--site-display-track);
+      line-height: var(--site-display-leading);
+      text-wrap: balance;
+    }
+    h1 {
+      font-size: var(--site-display);
+      white-space: pre-line;
+    }
+    h2 {
+      font-size: var(--site-h2);
+    }
+    h3 {
+      font-size: var(--site-h3);
+      font-weight: var(--ui-weight-semibold);
+      line-height: 1.3;
+    }
+    p,
+    dd {
+      text-wrap: pretty;
+    }
+    /* shared-ui's focus ring is a shadow, which a look may need for something else. An outline is always free,
+     * and it takes the text's colour, so it shows on every ground. */
+    :focus-visible {
+      outline: 3px solid var(--ui-ink);
+      outline-offset: 3px;
+      box-shadow: none;
+    }
+    .lead {
+      max-width: 44ch;
+      font-size: var(--site-lead);
+      line-height: 1.5;
+      color: var(--ui-ink-2);
+    }
+    .wrap {
+      padding-inline: var(--site-edge);
+    }
+    .sec > .wrap {
+      padding-block: var(--site-air);
+    }
+    .sec:not([data-tone]) + .sec:not([data-tone]) > .wrap {
+      padding-top: 0;
+    }
+    /* neighbours on one ground share one gap */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ui-space-3);
+    }
+    .brand {
+      font-size: var(--site-brand);
+      font-weight: var(--site-display-weight);
+      line-height: 1.15;
+      color: inherit;
+      text-decoration: none;
+      min-width: 0;
+    }
+    a.brand {
+      padding-block: 10px;
+    }
+    /* ── Header and menu ── */
+    .site-head {
+      position: sticky;
+      top: 0;
+      z-index: var(--ui-z-nav);
+      background: var(--ui-bg);
+    }
+    .site-head-in {
+      display: flex;
+      align-items: center;
+      gap: var(--ui-space-2);
+      min-height: 68px;
+      padding-inline: var(--site-edge);
+    }
+    .site-head .ui-button {
+      flex-shrink: 0;
+      padding-inline: 14px;
+    }
+    .head-action {
+      margin-inline-start: auto;
+    }
+    @media (min-width: 900px) {
+      .site-head-in {
+        gap: var(--ui-space-3);
+      }
+      .site-head .ui-button {
+        padding-inline: var(--ui-space-4);
+      }
+      .head-action {
+        margin-inline-start: var(--ui-space-2);
+      }
+    }
+    /* On the narrowest phones the menu alone leads to the contact section. */
+    @media (max-width: 359px) {
+      .head-action {
+        display: none;
+      }
+    }
+    .menu {
+      position: fixed;
+      inset: 0 0 0 auto;
+      width: min(88vw, 340px);
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      padding: 12px 20px 28px;
+      border: 0;
+      background: var(--ui-surface);
+      color: var(--ui-ink);
+    }
+    .menu::backdrop {
+      background: rgb(0 0 0 / 45%);
+    }
+    .menu:popover-open {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-5);
+    }
+    .menu nav a {
+      display: flex;
+      align-items: center;
+      min-height: 56px;
+      border-bottom: 1px solid var(--ui-line);
+      color: inherit;
+      font-size: 1.1875rem;
+      text-decoration: none;
+    }
+    /* ── Hero ── */
+    .hero-copy {
+      display: grid;
+      justify-items: start;
+      align-content: center;
+      gap: var(--ui-space-6);
+    }
+    .hero [role='slider'] {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    /* or a hand that drags it marks the words around it */
+    .hero > .wrap {
+      display: grid;
+      gap: clamp(36px, 5vw, 56px);
+      padding-block: clamp(28px, 4vw, 48px) clamp(28px, 4vw, 40px);
+    }
+    @media (min-width: 900px) {
+      .hero[data-layout='register'] > .wrap {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        align-items: end;
+        min-height: min(560px, 80svh);
+      }
+    }
+    .drawn {
+      --G: 100;
+      --u: 1px;
+      --e: calc(var(--ui-elevation-strength) * var(--open));
+    }
+    .drawing {
+      --T: 12;
+      position: relative;
+      width: calc(416 * var(--u));
+      height: calc((230 + (var(--n) - 1) * (var(--T) + var(--G)) * 0.819) * var(--u));
+      transform-style: preserve-3d;
+    }
+    .parts li {
+      display: grid;
+      grid-template-columns: 0.75rem 7.25rem minmax(0, 1fr);
+      gap: 0 var(--ui-space-3);
+      align-items: baseline;
+      padding-block: 3px;
+    }
+    .parts li::before {
+      content: '';
+      align-self: start;
+      height: 0.75rem;
+      margin-top: 0.4em;
+      background: var(--c);
+    }
+    .parts b {
+      font-weight: var(--ui-weight-semibold);
+    }
+    .parts span {
+      color: var(--ui-ink-2);
+    }
+    .work :is(img, .drawn) {
+      width: 100%;
+      aspect-ratio: 8 / 5;
+      object-fit: cover;
+      height: auto;
+    }
+    .work img {
+      border-radius: var(--site-photo-radius);
+      box-shadow: var(--site-lift);
+    }
+    .drawn {
+      --G: 70;
+      container-type: inline-size;
+      display: grid;
+      place-items: center;
+      overflow: clip;
+    }
+    .drawn .drawing {
+      --u: calc(100cqi / 640);
+    }
+    .work figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 2px var(--ui-space-4);
+      padding-top: var(--ui-space-4);
+    }
+    .work figcaption span {
+      color: var(--ui-muted);
+    }
+    /* ── A list, and a career ── */
+    :is([data-layout='index'], [data-layout='split']) > .wrap {
+      display: grid;
+      gap: clamp(24px, 4vw, 56px);
+    }
+    .index {
+      border-top: var(--site-rule);
+    }
+    .index li {
+      display: grid;
+      align-content: start;
+      row-gap: var(--ui-space-2);
+      padding-block: var(--ui-space-5);
+      border-bottom: 1px solid var(--ui-line);
+    }
+    .index p {
+      color: var(--ui-ink-2);
+    }
+    ol.index {
+      counter-reset: step;
+    }
+    ol.index h3 {
+      display: grid;
+      grid-template-columns: 1.75rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+    ol.index h3::before {
+      counter-increment: step;
+      content: counter(step);
+      font-family: var(--site-font-display);
+      font-weight: var(--site-display-weight);
+      font-variant-numeric: lining-nums;
+      color: var(--site-link);
+    }
+    @media (min-width: 900px) {
+      :is([data-layout='index'], [data-layout='split']) > .wrap {
+        grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      }
+      .index {
+        display: grid;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(8.5rem, auto);
+        column-gap: var(--ui-space-8);
+        align-content: start;
+      }
+      .index li {
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        align-items: baseline;
+      }
+      .index:not(:has(.price, .more)) {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      }
+    }
+    /* ── Contact and footer ── */
+    .contact-copy {
+      display: grid;
+      justify-items: start;
+      align-content: start;
+      gap: var(--ui-space-5);
+    }
+    .contact > .wrap {
+      display: grid;
+      gap: clamp(28px, 4vw, 56px);
+    }
+    .contact[data-tone='soft'] {
+      background: var(--site-soft-bg);
+    }
+    @media (min-width: 900px) {
+      .contact[data-layout] > .wrap {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        align-items: start;
+      }
+    }
+    .site-foot {
+      padding-block: var(--ui-space-8);
+    }
+    .site-foot .wrap {
+      display: grid;
+      gap: var(--ui-space-1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  }
+}

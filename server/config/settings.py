@@ -96,6 +96,16 @@ USE_TZ = True
 # WhiteNoise serves these, so no other file host is needed
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# `npm run build` in web/ writes the screens here
+WEB_BUILD = BASE_DIR / "web_build"
+STATICFILES_DIRS = [WEB_BUILD] if WEB_BUILD.exists() else []
+
+
+def WHITENOISE_IMMUTABLE_FILE_TEST(path, url):
+    """Names under assets/ change with what is in the file, so browsers may keep them for good."""
+    return url.startswith("/static/assets/")
+
+
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {

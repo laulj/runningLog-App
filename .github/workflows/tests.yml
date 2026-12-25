@@ -32,6 +32,42 @@ jobs:
         if: ${{ !cancelled() }}
         run: python manage.py test -v 2
 
+  screens:
+    name: New screens
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: server/requirements.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: pip install -r server/requirements.txt
+      - run: npm ci
+        working-directory: web
+      - run: npm test
+        working-directory: web
+      - name: Check types and build
+        run: npm run build
+        working-directory: web
+      # Uses the Chrome that is installed on the runner
+      - run: npm run e2e
+        working-directory: web
+        env: { E2E_PYTHON: python }
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: screens
+          path: |
+            web/screens/
+            web/test-results/
+          retention-days: 7
+
   container:
     name: Container
     runs-on: ubuntu-latest
@@ -48,6 +84,7 @@ jobs:
           send register '{"username": "keeper", "password1": "swift-hill-9", "password2": "swift-hill-9"}'
           send runs '{"date": "2026-12-23", "distance_m": 5000, "duration_s": 1530, "laps": [312, 308]}'
           curl -fsS -o /dev/null $app/static/admin/css/base.css
+          for file in $(curl -fsS $app/ | grep -oE '/static/[^"]+' | sort -u); do curl -fsS -o /dev/null "$app$file"; done
 
           docker compose down
           docker compose build --no-cache --quiet

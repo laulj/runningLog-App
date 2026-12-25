@@ -1,0 +1,382 @@
+/* Table: records in rows. The look only: columns, sorting, filters and paging are the app's.
+ *
+ *   <div class="ui-table-wrap" data-phone="cards">
+ *     <table class="ui-table" role="table">
+ *       <thead role="rowgroup"><tr role="row">
+ *         <th role="columnheader" scope="col" data-tick><input type="checkbox" class="ui-check" aria-label="All"></th>
+ *         <th role="columnheader" scope="col">Who</th>
+ *         <th role="columnheader" scope="col" data-num aria-sort="descending"><button class="ui-table-sort">Amount</button></th>
+ *         <th role="columnheader" scope="col" data-acts><span class="ui-sr-only">Actions</span></th>
+ *       </tr></thead>
+ *       <tbody role="rowgroup">
+ *         <tr role="row" class="ui-table-group"><th role="rowheader" scope="rowgroup" colspan="4">March</th></tr>
+ *         <tr role="row" data-tone="bad">
+ *           <td role="cell" data-tick><input type="checkbox" class="ui-check" aria-label="Ada"></td>
+ *           <td role="cell" data-main><a href="…">Ada Lovelace</a><small>ada@example.com</small></td>
+ *           <td role="cell" data-num data-label="Amount">1,250.00</td>
+ *           <td role="cell" data-acts><button class="ui-button" data-size="sm">Revoke</button></td>
+ *         </tr>
+ *         <tr role="row" class="ui-table-more"><td role="cell" colspan="4"><div>What the row above unfolds</div></td></tr>
+ *         <tr role="row" class="ui-table-note"><td role="cell" colspan="4"><div>Nothing yet <button>…</button></div></td></tr>
+ *       </tbody>
+ *       <tfoot role="rowgroup">…totals, cells as above…</tfoot>
+ *     </table>
+ *   </div>
+ *
+ * Roles: as cards the rows are no longer laid out as a table, and Safari then drops the table's
+ * meaning. Write the roles as above; they cost nothing in a wide table.
+ * Cells: data-main is the way into the record: put its words in an element (a, button or span),
+ * which is cut to one line in a table and whole in a card. data-num sets figures to the right,
+ * data-acts holds the row's buttons, data-tick its checkbox, data-text a sentence (kept 14rem wide). data-label repeats the column's name,
+ * shown in a card. A <small> is a second line. Mark a header's cell as its column's cells are.
+ * Rows: data-tone warn | bad; data-disabled; a ticked row is tinted by itself. The one open beside
+ * the list takes aria-current="true" (aria-selected="true" looks the same, but means something only
+ * under role="grid"). Only a row whose data-main holds a link or a button answers the pointer.
+ * Narrow (the wrap under 36rem, not the window): data-phone="cards" (default) makes each row a card,
+ * the main cell first and the buttons last, with the sort buttons and the header's checkbox in a line above; "scroll" keeps
+ * the table. Wherever a table is wider than its wrap it scrolls inside it, the first column in place.
+ * Loading: rows of .ui-skeleton the first time; aria-busy="true" on the table while it reads again,
+ * the old rows staying.
+ * The header stays while the rows scroll inside the wrap: give it a height with --ui-table-max-h.
+ * A wrap that scrolls needs tabindex="0", role="region" and a name, for the keyboard.
+ *
+ * Theming: --ui-table-bg  --ui-table-border  --ui-table-radius  --ui-table-line  --ui-table-font
+ *   --ui-table-top  --ui-table-end (its border above and below, where they differ)  --ui-table-rule (between columns)
+ *   --ui-table-shadow (a list beside the focus ring: no shadow is 0 0 #0000, never none)
+ *   --ui-table-head-bg  --ui-table-head-ink  --ui-table-head-line (under it)  --ui-table-head-font  --ui-table-head-size
+ *   --ui-table-head-weight  --ui-table-pad  --ui-table-hover-bg  --ui-table-selected-bg
+ *   --ui-table-max-h  --ui-table-main-max (the widest a main cell grows). Rows are --ui-row-h or taller.
+ */
+@layer ui-components {
+  .ui-table-wrap {
+    --_bg: var(--ui-table-bg, var(--ui-surface));
+    --_line: var(--ui-table-line, var(--ui-line));
+    --_border: var(--ui-table-border, var(--ui-border-panel, none));
+    --_shadow: var(--ui-table-shadow, 0 0 #0000);
+    --_pad: var(--ui-table-pad, var(--ui-pad-control));
+    --_tick: calc(var(--ui-space-5) + var(--_pad));
+    container: ui-table / inline-size;
+    width: 100%;
+    min-width: 0;
+    max-height: var(--ui-table-max-h, none);
+    overflow: auto;
+    border: var(--_border);
+    border-block-start: var(--ui-table-top, var(--_border));
+    border-block-end: var(--ui-table-end, var(--_border));
+    border-radius: var(--ui-table-radius, var(--ui-radius-panel));
+    background: var(--_bg);
+    box-shadow: var(--_shadow);
+  }
+  .ui-table-wrap:focus-visible {
+    box-shadow: var(--ui-focus-ring), var(--_shadow);
+  }
+  .ui-table {
+    width: 100%;
+    border-collapse: separate;
+    /* collapsed borders do not travel with a cell that stays */
+    border-spacing: 0;
+    color: var(--ui-ink);
+    font-size: var(--ui-table-font, var(--ui-text-body));
+    line-height: var(--ui-leading-body);
+    text-align: start;
+  }
+  /* ── cells. Opaque, so rows pass unseen under what stays; a row's tint lies over that. ── */
+  .ui-table :is(th, td) {
+    min-width: calc(var(--ui-space-16) + var(--ui-space-12));
+    height: var(--ui-row-h);
+    padding: var(--ui-space-1-5) var(--_pad);
+    border-bottom: var(--ui-hairline) solid var(--_line);
+    background: linear-gradient(var(--_tint, transparent), var(--_tint, transparent)) var(--_bg);
+    font-weight: inherit;
+    text-align: start;
+    vertical-align: middle;
+  }
+  .ui-table > :last-child > tr:last-child > * {
+    border-bottom: 0;
+  }
+  .ui-table > :is(thead, tbody, tfoot) > tr > * + * {
+    border-inline-start: var(--ui-table-rule, 0 solid transparent);
+  }
+  /* Whole pixels: a row that ends on a part of one can lose its line under the column that stays. */
+  .ui-table :is(th, td, small) {
+    line-height: round(var(--ui-leading-body) * 1em, 1px);
+  }
+  .ui-table small {
+    display: block;
+    color: var(--ui-ink-2);
+    font-size: var(--ui-text-caption);
+  }
+  .ui-table :is(th, td)[data-num] {
+    min-width: 0;
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-table td:has(> :is(.ui-input, .ui-input-affix, .ui-select, .ui-select-root)) {
+    min-width: 10rem;
+  }
+  .ui-table [data-main] {
+    max-width: var(--ui-table-main-max, 22rem);
+  }
+  .ui-table [data-main] > * {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ui-table [data-main] > :is(a, button) {
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-4);
+    background: none;
+    color: inherit;
+    font-weight: var(--ui-weight-medium);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .ui-table :is(th, td)[data-acts] {
+    width: 1%;
+    min-width: 0;
+    text-align: end;
+    white-space: nowrap;
+  }
+  .ui-table [data-acts] > * + * {
+    margin-inline-start: var(--ui-space-2);
+  }
+  /* ── header ── */
+  .ui-table > thead > tr > th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    border-block-end: var(--ui-table-head-line, var(--ui-hairline) solid var(--_line));
+    background: var(--ui-table-head-bg, var(--_bg));
+    /* Columns end on parts of a pixel on a screen at 125 %: what passes under the head would show there as a seam.
+     * Painted over the cell before it only: over the next it would cover that one's --ui-table-rule. No shadow at all
+     * while --ui-table-head-bg is unset. */
+    box-shadow: -1px 0 0 var(--ui-table-head-bg);
+    color: var(--ui-table-head-ink, var(--ui-ink-2));
+    font-family: var(--ui-table-head-font, inherit);
+    font-size: var(--ui-table-head-size, var(--ui-text-caption));
+    font-weight: var(--ui-table-head-weight, var(--ui-weight-medium));
+    white-space: nowrap;
+  }
+  .ui-table > thead > tr > th:dir(rtl) {
+    box-shadow: 1px 0 0 var(--ui-table-head-bg);
+  }
+  .ui-table [aria-sort='ascending'],
+  .ui-table [aria-sort='descending'] {
+    color: var(--ui-ink);
+  }
+  /* ── the first column stays while the rest scrolls sideways ── */
+  .ui-table > :is(thead, tbody, tfoot) > tr:not(.ui-table-group, .ui-table-more, .ui-table-note) > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+  }
+  .ui-table-wrap > .ui-table > thead > tr > :first-child {
+    z-index: 3;
+  }
+  /* Its edge shows once something has passed under it. */
+  @supports (animation-timeline: scroll()) {
+    .ui-table-wrap {
+      scroll-timeline: --ui-table inline;
+    }
+    .ui-table > :is(thead, tbody, tfoot) > tr:not(.ui-table-group, .ui-table-more, .ui-table-note) > :is(:first-child:not([data-tick]), [data-tick] + *) {
+      border-inline-end: var(--ui-hairline) solid transparent;
+      animation: ui-table-edge linear both;
+      animation-timeline: --ui-table;
+      animation-range: 0 1px;
+    }
+    @keyframes ui-table-edge { to { border-inline-end-color: var(--_line); } }
+  }
+  /* ── rows ── */
+  @media (hover: hover) and (pointer: fine) {
+    .ui-table > tbody > tr:has(> [data-main] > :is(a, button)):hover {
+      --_tint: var(--ui-table-hover-bg, var(--ui-surface-2));
+    }
+    .ui-table [data-main] > :is(a, button):hover {
+      text-decoration: underline;
+    }
+  }
+  .ui-table > tbody > tr:is([aria-selected='true'], [aria-current]:not([aria-current='false']), :has(> [data-tick] > :checked)) {
+    --_tint: var(--ui-table-selected-bg, var(--ui-accent-weak));
+    --_mark: var(--ui-accent);
+  }
+  .ui-table > tbody > tr[data-tone='warn'] {
+    --_tint: var(--ui-warn-weak);
+  }
+  .ui-table > tbody > tr[data-tone='bad'] {
+    --_tint: var(--ui-bad-weak);
+  }
+  .ui-table > tbody > tr[data-tone='warn']:not([aria-selected='true'], [aria-current='true']) {
+    --_mark: var(--ui-warn);
+  }
+  .ui-table > tbody > tr[data-tone='bad']:not([aria-selected='true'], [aria-current='true']) {
+    --_mark: var(--ui-bad);
+  }
+  /* A state is never a tint alone: its row has a mark at the leading edge. */
+  .ui-table > tbody > tr > :first-child {
+    box-shadow: inset var(--ui-space-0-5) 0 var(--_mark, transparent);
+  }
+  .ui-table > tbody > tr > :first-child:dir(rtl) {
+    box-shadow: inset calc(-1 * var(--ui-space-0-5)) 0 var(--_mark, transparent);
+  }
+  .ui-table > tbody > .ui-table-group > * {
+    --_tint: var(--ui-surface-2);
+    height: auto;
+    color: var(--ui-ink-2);
+    font-size: var(--ui-text-caption);
+    font-weight: var(--ui-weight-semibold);
+  }
+  .ui-table > tfoot > tr > * {
+    border-top: var(--ui-hairline) solid var(--ui-line-strong);
+    font-weight: var(--ui-weight-semibold);
+  }
+  /* What fills a whole row stays in view, however far the columns are scrolled. */
+  .ui-table > tbody > :is(.ui-table-group, .ui-table-more, .ui-table-note) > * > * {
+    position: sticky;
+    inset-inline-start: var(--_pad);
+    width: fit-content;
+    max-width: calc(100cqi - 2 * var(--_pad));
+  }
+  /* ── reading again: a line runs along the top, the old rows stay as they are ── */
+  .ui-table-wrap:has(> .ui-table[aria-busy='true']):not(:has(.ui-skeleton))::before {
+    content: '';
+    display: block;
+    position: sticky;
+    inset: 0 auto auto 0;
+    z-index: 4;
+    height: var(--ui-space-0-5);
+    margin-block-end: calc(-1 * var(--ui-space-0-5));
+    background: linear-gradient(90deg, transparent, var(--ui-accent), transparent) no-repeat -100% 0 / 50% 100%;
+    animation: ui-table-sweep 1.3s linear var(--ui-skeleton-delay, 400ms) infinite;
+  }
+  @keyframes ui-table-sweep { from { background-position: -100% 0; } to { background-position: 200% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-table-wrap:has(> .ui-table[aria-busy='true']):not(:has(.ui-skeleton))::before {
+      background: var(--ui-accent);
+      animation: none;
+    }
+  }
+  /* ── narrow: scrolled, the main cell leaves room for the figures beside it ── */
+  @container ui-table (width < 36rem) {
+    /* ── narrow: a card for each row ── */
+    :not([data-phone='scroll']) > .ui-table,
+    :not([data-phone='scroll']) > .ui-table > :is(tbody, tfoot) {
+      display: block;
+    }
+    :not([data-phone='scroll']) > .ui-table > :is(tbody, tfoot) > tr {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-1);
+      position: relative;
+      padding: var(--ui-space-3) var(--_pad);
+      border-bottom: var(--ui-hairline) solid var(--_line);
+      background: linear-gradient(var(--_tint, transparent), var(--_tint, transparent));
+      box-shadow: inset var(--ui-space-0-5) 0 var(--_mark, transparent);
+    }
+    :not([data-phone='scroll']) > .ui-table > :last-child > tr:last-child {
+      border-bottom: 0;
+    }
+    :not([data-phone='scroll']) > .ui-table > :is(tbody, tfoot) > tr > :is(th, td) {
+      display: flow-root;
+      position: static;
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      height: auto;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      animation: none;
+      text-align: start;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    :not([data-phone='scroll']) > .ui-table > :is(tbody, tfoot) > tr > :empty {
+      display: none;
+    }
+    /* The column's name floats in the cell's own margin, so a value of any kind flows beside it. */
+    :not([data-phone='scroll']) > .ui-table > :is(tbody, tfoot) > tr > [data-label]:not([data-main], [data-acts], [data-tick]) {
+      padding-inline-start: 34cqi;
+    }
+    :not([data-phone='scroll']) > .ui-table > :is(tbody, tfoot) > tr > [data-label]:not([data-main], [data-acts], [data-tick])::before {
+      content: attr(data-label);
+      content: attr(data-label) / '';
+      /* a screen reader has it from the column's header */
+      float: inline-start;
+      width: calc(34cqi - var(--ui-space-3));
+      margin-inline-start: -34cqi;
+      color: var(--ui-ink-2);
+      font-size: var(--ui-text-caption);
+      line-height: inherit;
+      font-weight: var(--ui-weight-regular);
+    }
+    :not([data-phone='scroll']) > .ui-table > :is(tbody, tfoot) > tr > [data-main] {
+      order: -1;
+    }
+    :not([data-phone='scroll']) > .ui-table [data-main] > * {
+      overflow: visible;
+      white-space: normal;
+    }
+    :not([data-phone='scroll']) > .ui-table > :is(tbody, tfoot) > tr > [data-acts]:not(:empty) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ui-space-2);
+      order: 1;
+      padding-block-start: var(--ui-space-1);
+    }
+    :not([data-phone='scroll']) > .ui-table [data-acts] > * + * {
+      margin-inline-start: 0;
+    }
+    :not([data-phone='scroll']) > .ui-table > tbody > .ui-table-group {
+      padding-block: var(--ui-space-1-5);
+      --_tint: var(--ui-surface-2);
+    }
+    /* The header: only what sorts or ticks is seen, in a line; the rest is still read out. */
+    :not([data-phone='scroll']) > .ui-table > thead {
+      display: block;
+    }
+    :not([data-phone='scroll']) > .ui-table > thead > tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: var(--ui-space-4);
+      padding-inline: var(--_pad);
+    }
+    :not([data-phone='scroll']) > .ui-table > thead:has(.ui-table-sort, input) > tr {
+      border-bottom: var(--ui-hairline) solid var(--_line);
+      background: var(--ui-table-head-bg, var(--_bg));
+    }
+    :not([data-phone='scroll']) > .ui-table > thead > tr > th {
+      display: flex;
+      align-items: center;
+      position: static;
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      padding: 0;
+      border: 0;
+      background: none;
+      animation: none;
+    }
+    :not([data-phone='scroll']) > .ui-table > thead > tr > th:not(:has(.ui-table-sort, input)) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  /* High contrast drops tints and marks: the row in use is outlined. */
+  @media (forced-colors: active) {
+    .ui-table > tbody > tr:is([aria-selected='true'], [aria-current]:not([aria-current='false']), :has(> [data-tick] > :checked)) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}

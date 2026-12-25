@@ -1,6 +1,10 @@
 # Only what the image needs
 *
 !server/
+!web/
+**/node_modules/
+web/e2e/
+server/web_build/
 **/__pycache__/
 **/*.sqlite3
 **/.secret_key

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-look="signboard" data-density="touch">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Keep the distance, time and laps of every run, and watch your pace improve." />
+    <title>Running Log</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Before anything is drawn, so that a chosen dark page never flashes white
+      const chosen = localStorage.getItem('theme');
+      if (chosen) document.documentElement.dataset.theme = chosen;
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Running Log needs JavaScript.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

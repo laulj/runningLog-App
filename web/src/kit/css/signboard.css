@@ -1,0 +1,100 @@
+/* Signboard: a fast answer sells. The sign hangs over the door: the app's name, on one strong blue. That blue comes back
+ * only where there is something to do, on the main button and on what is chosen; the rest is white, so the eye goes
+ * there. Lettering as narrow and as large as it goes, outlines in place of shadows, and the page one is on is a yellow
+ * sticker. At night the shop is dark and the sign stays lit. */
+@font-face { font-family: 'Sofia Sans Extra Condensed Variable'; src: url('./fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2') format('woff2'); font-weight: 1 1000; font-display: swap; }
+@font-face { font-family: 'Sofia Sans Variable'; src: url('./fonts/sofia-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 1 1000; font-display: swap; }
+@layer ui-theme {
+  :root {
+    --ak-paint: light-dark(#1440de, #1a3fc4);
+    --ak-paint-ink: #ffffff;
+    --look-letter: #0a1024;
+    --look-sticker: #ffdf33;
+    --ui-bg: light-dark(#ffffff, #0a0f20);
+    --ui-surface: light-dark(#ffffff, #121a34);
+    --ui-surface-2: light-dark(#edf1fd, #1b2548);
+    --ui-surface-3: light-dark(#d9e1f8, #27335f);
+    --ui-line: light-dark(#cfd7ec, #2c3866);
+    --ui-line-strong: light-dark(#0a1024, #93a3da);
+    --ui-ink: light-dark(#0a1024, #f4f6ff);
+    --ui-ink-2: light-dark(#2c3550, #cfd7f3);
+    --ui-muted: light-dark(#4c5672, #a7b2d6);
+    --ui-faint: light-dark(#6c7693, #7c88b0);
+    --ui-accent: light-dark(#1440de, #8da5ff);
+    --ui-accent-hover: light-dark(#0f31ad, #adbeff);
+    --ui-accent-ink: light-dark(#ffffff, #0a1024);
+    --ui-ok: light-dark(#0b7538, #4fd08a);
+    --ui-bad: light-dark(#c4161c, #ff827c);
+    --ui-warn: light-dark(#a04200, #ffb347);
+    --ui-watch: light-dark(#7a5a00, #ffdf33);
+    --ui-info: light-dark(#006782, #5cd0ec);
+    --ui-none: light-dark(#4c5672, #a7b2d6);
+    --ui-font-sans: 'Sofia Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --ui-font-title: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+    --ui-title-weight: 800;
+    --ui-title-size: 1.875rem;
+    --ui-text-body: var(--ui-size-16);
+    --ui-text-label: var(--ui-size-15);
+    --ui-text-caption: var(--ui-size-14);
+    --ui-weight-medium: 600;
+    --ui-weight-semibold: 750;
+    --ui-elevation-strength: 0;
+    --ui-radius-control: calc(6px * var(--ui-radius-scale));
+    --ui-radius-panel: calc(8px * var(--ui-radius-scale));
+    --ui-radius-overlay: calc(8px * var(--ui-radius-scale));
+    --ui-border-panel: 2px solid var(--ui-line-strong);
+    --ui-shadow-panel: 0 0 #0000;
+    --ui-border-control: 2px solid var(--ui-line-strong);
+    --ui-border-overlay: 2px solid var(--ui-line-strong);
+    --ui-button-weight: 700;
+    --ui-button-danger-border: 2px solid var(--ui-bad);
+    --ui-chip-h: 26px;
+    --ui-chip-weight: 700;
+    --ui-chip-border-width: 2px;
+    --ui-chip-fill: 100%;
+    --ui-chip-ink: light-dark(#ffffff, #0a1024);
+    --ui-tint-line: 100%;
+    --ui-table-head-bg: var(--ui-surface-2);
+    --ui-table-head-ink: var(--ui-ink);
+    --ui-table-head-size: 0.875rem;
+    --ui-table-head-weight: 700;
+    --ui-table-main-max: 20rem;
+    --ak-rail-w: 14rem;
+    --ak-rail-edge: 2px solid var(--ui-line-strong);
+    --ak-rail-ink-2: var(--ui-ink);
+    --ak-top-bg: var(--ak-paint);
+    --ak-top-ink: var(--ak-paint-ink);
+    --ak-top-edge: 0;
+    --ak-brand-font: var(--ui-font-title);
+    --ak-brand-size: 2.125rem;
+    --ak-brand-weight: 800;
+    --ak-brand-bg: var(--ak-paint);
+    --ak-brand-ink: var(--ak-paint-ink);
+    --ak-brand-under: var(--ui-space-5);
+    --ak-link-h: 46px;
+    --ak-link-gap: var(--ui-space-1);
+    --ak-link-font: var(--ui-font-title);
+    --ak-link-size: 1.625rem;
+    --ak-link-weight: 650;
+    --ak-link-icon: 22px;
+    --ak-link-on-bg: var(--look-sticker);
+    --ak-link-on-ink: var(--look-letter);
+    --ak-link-on-weight: 750;
+    --ak-link-on-shadow: inset 0 0 0 2px var(--look-letter);
+    /* yellow alone is not seen on white */
+    --ak-mark: transparent;
+    --ak-title-size: clamp(2.75rem, 2rem + 2.4vw, 4rem);
+    --ak-title-weight: 850;
+    --ak-title-leading: 0.9;
+    --ak-door-bg: light-dark(var(--ui-surface-2), var(--ui-bg));
+    --ak-door-overflow: clip;
+    --ak-door-title-size: min(3rem, var(--ak-title-size));
+    --ui-bottom-nav-bg: var(--ui-surface);
+    --ui-bottom-nav-border: 2px solid var(--ui-line-strong);
+    --ui-bottom-nav-radius: calc(12px * var(--ui-radius-scale));
+    --ui-bottom-nav-ink: var(--ui-muted);
+    --ui-bottom-nav-on-bg: var(--look-sticker);
+    --ui-bottom-nav-on-ink: var(--look-letter);
+    --ui-bottom-nav-font: clamp(0.6875rem, 3.4vw, 0.75rem);
+  }
+}

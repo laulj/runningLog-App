@@ -1,3 +1,12 @@
+# The screens, built with Vite
+FROM node:24-slim AS web
+WORKDIR /app/web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web/ ./
+RUN npm run build
+
+# What runs: no JavaScript tools
 FROM python:3.14-slim
 
 ENV PYTHONUNBUFFERED=1 \
@@ -13,6 +22,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && install -d -o app -g app /data
 
 COPY server/ ./
+COPY --from=web /app/server/web_build ./web_build
 # The key is only for this command: the real one is made when the app first starts
 RUN SECRET_KEY=build-only python manage.py collectstatic --noinput
 

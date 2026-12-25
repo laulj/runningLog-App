@@ -1,0 +1,98 @@
+/* What a look may set on the kit's own parts, beside shared-ui's settings. Each value here is the plain look, so a
+ * look names only what it wants different. A look holds values and nothing else: no rule, no markup. The six there are
+ * stand in kit/themes/<look>/app.css. */
+@layer ui-tokens, ui-theme, ui-base, ui-components, ui-utilities, app-kit;
+@layer ui-tokens {
+  :root {
+    /* The ring around what has the focus takes the accent as one writes with it: as a fill it may be too pale to see. */
+    --ui-focus-ring: 0 0 0 2px var(--ui-bg), 0 0 0 4px var(--ui-accent-text, var(--ui-accent));
+    --ui-input-focus-border: var(--ui-accent-text, var(--ui-accent));
+    --ui-input-focus-ring: 0 0 0 1px var(--ui-accent-text, var(--ui-accent));
+    /* behind everything: a colour, or light over one */
+    --ak-ground: var(--ui-bg);
+    /* where a look paints something in the client's colour: the paint, and the words on it */
+    --ak-paint: var(--ui-accent);
+    --ak-paint-ink: var(--ui-accent-ink);
+    /* the rail that holds the list of pages */
+    --ak-rail-w: 13rem;
+    --ak-rail-inset: 0px;
+    /* room around a rail that stands free */
+    --ak-rail-bg: transparent;
+    --ak-rail-glass: 0;
+    /* 1: a sheet of shared-ui's glass, for a rail with something behind it */
+    --ak-rail-edge: var(--ui-hairline) solid var(--ui-line);
+    --ak-rail-radius: 0px;
+    --ak-rail-ink: var(--ui-ink);
+    --ak-rail-ink-2: var(--ui-ink-2);
+    --ak-rail-muted: var(--ui-muted);
+    /* on a phone the rail is a bar at the top, which the page passes under */
+    --ak-top-bg: var(--ui-bg);
+    --ak-top-ink: var(--ak-rail-ink);
+    --ak-top-edge: var(--ui-hairline) solid var(--ui-line);
+    /* The bar at the bottom is shared-ui's, and so are its settings: --ui-bottom-nav-… On the narrowest phones it comes
+     * nearer to the edges, so that five names stand whole. */
+    --ui-bottom-nav-gap: clamp(var(--ui-space-2), 100vw - 22rem, var(--ui-space-4));
+    /* the app's name. Its --ak-brand-size and --ak-brand-weight have no value here: until a look sets them the name is
+     * a title in the rail, and a quiet line on the sign-in page. Nor has it a ground of its own, until a look makes a
+     * sign of it: --ak-brand-bg, a colour that goes out to the edges of the rail and of the sign-in page's card;
+     * --ak-brand-ink, the words on it; --ak-brand-under, how far it goes on under them; and --ak-door-overflow: clip.
+     * On a phone the whole bar at the top is the sign: --ak-top-bg and --ak-top-ink */
+    --ak-brand-font: inherit;
+    /* a page's name in the rail; -on: the page one is on */
+    --ak-link-h: var(--ui-control-h-md);
+    --ak-link-gap: var(--ui-space-0-5);
+    --ak-link-radius: var(--ui-radius-control);
+    --ak-link-font: inherit;
+    --ak-link-size: var(--ui-text-body);
+    --ak-link-weight: var(--ui-weight-medium);
+    --ak-link-track: normal;
+    --ak-link-icon: 20px;
+    /* 0px: names alone */
+    --ak-link-bg: transparent;
+    --ak-link-shadow: 0 0 #0000;
+    --ak-link-hover-bg: var(--ui-surface-2);
+    --ak-link-on-bg: var(--ui-surface-2);
+    --ak-link-on-ink: var(--ak-rail-ink);
+    --ak-link-on-icon: currentColor;
+    --ak-link-on-weight: var(--ak-link-weight);
+    --ak-link-on-shadow: var(--ak-link-shadow);
+    --ak-link-on-rule: none;
+    /* a text-decoration: a line under the name */
+    --ak-link-on-shift: 0px;
+    /* a key that stays down */
+    /* the mark at its edge: a bar, or a lamp */
+    --ak-mark: var(--ui-accent);
+    --ak-mark-off: transparent;
+    --ak-mark-inset: var(--ui-space-2) auto var(--ui-space-2) 0;
+    --ak-mark-w: var(--ui-space-0-5);
+    --ak-mark-shadow: 0 0 #0000;
+    /* the page: on the ground, or on a sheet of its own */
+    --ak-page-bg: transparent;
+    --ak-page-radius: 0px;
+    --ak-page-top: 0px;
+    /* the ground above the sheet */
+    --ak-page-shadow: 0 0 #0000;
+    --ak-page-pad: var(--ui-space-8);
+    --ak-page-pad-x: clamp(var(--ui-space-6), 2.5vw, var(--ui-space-10));
+    /* the sentence under its name, and the name */
+    --ak-head-ink-2: var(--ui-muted);
+    --ak-title-size: var(--ui-text-heading);
+    --ak-title-weight: var(--ui-weight-semibold);
+    --ak-title-track: normal;
+    --ak-title-leading: var(--ui-leading-tight);
+    /* the sign-in page */
+    --ak-door-bg: transparent;
+    --ak-door-place: center;
+    --ak-door-w: 25rem;
+    --ak-door-radius: var(--ui-card-radius, var(--ui-radius-panel));
+    --ak-door-pad: var(--ui-space-6);
+    --ak-door-overflow: visible;
+    /* clip: the card's edge cuts what goes beyond it, which a sign does */
+    --ak-door-align: start;
+    /* of the app's name and the title */
+    /* The card is as wide on every screen: a title that grows with the window may be too large in it. */
+    --ak-door-title-size: var(--ak-title-size);
+    --ak-door-brand-ink: var(--ui-muted);
+    --ak-door-step: auto;
+  }
+}

@@ -1,0 +1,192 @@
+/* Bottom navigation bar for phones: a floating capsule of up to five sections, icon over name, or
+ * of up to five groups whose pages take over the bar (bottomNav(); markup in its header comment).
+ *
+ * At most 4 or 5 groups, and 4 or 5 pages in a group. Names are one or two short words.
+ * The app shows the bar at phone widths only (display: none above them) and leaves room for it
+ * under the page: --ui-bottom-nav-space is the bar and its margins.
+ * Without the script the sections are links or buttons as ever; groups need it to open.
+ *
+ * Theming: --ui-bottom-nav-h  --ui-bottom-nav-gap  --ui-bottom-nav-max  --ui-bottom-nav-bg
+ *   --ui-bottom-nav-border  --ui-bottom-nav-shadow  --ui-bottom-nav-radius  --ui-bottom-nav-ink
+ *   --ui-bottom-nav-on-ink  --ui-bottom-nav-on-bg  --ui-bottom-nav-font  --ui-bottom-nav-icon
+ */
+@layer ui-components {
+  :root {
+    --ui-bottom-nav-space: calc(var(--ui-bottom-nav-h, var(--ui-space-16)) + 2 * max(var(--ui-bottom-nav-gap, var(--ui-space-4)), env(safe-area-inset-bottom, 0px)));
+  }
+  .ui-bottom-nav {
+    --_pad: var(--ui-space-1-5);
+    --_least: 44;
+    --_radius: var(--ui-bottom-nav-radius, var(--ui-radius-pill));
+    --_ink: var(--ui-bottom-nav-ink, var(--ui-muted));
+    --_on-ink: var(--ui-bottom-nav-on-ink, var(--ui-accent-text, var(--ui-accent)));
+    --_on-bg: var(--ui-bottom-nav-on-bg, var(--ui-accent-weak));
+    position: fixed;
+    inset-inline: var(--ui-bottom-nav-gap, var(--ui-space-4));
+    bottom: max(var(--ui-bottom-nav-gap, var(--ui-space-4)), env(safe-area-inset-bottom, 0px));
+    z-index: var(--ui-z-nav);
+    isolation: isolate;
+    display: flex;
+    box-sizing: border-box;
+    height: var(--ui-bottom-nav-h, var(--ui-space-16));
+    max-width: var(--ui-bottom-nav-max, 480px);
+    margin-inline: auto;
+    padding: var(--_pad);
+    border: var(--ui-bottom-nav-border, var(--ui-hairline) solid var(--ui-line));
+    border-radius: var(--_radius);
+    background: var(--ui-bottom-nav-bg, var(--ui-glass-fill));
+    -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(1.4);
+    backdrop-filter: blur(var(--ui-glass-blur)) saturate(1.4);
+    box-shadow: var(--ui-bottom-nav-shadow, var(--ui-shadow-overlay));
+  }
+  .ui-bottom-nav-item {
+    position: relative;
+    flex: 1 1 0;
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--_radius);
+    background: none;
+    font: inherit;
+    color: var(--_ink);
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+    transition: color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-bottom-nav-item[aria-current]:not([aria-current='false']) {
+    color: var(--_on-ink);
+  }
+  .ui-bottom-nav-item:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: -2px;
+  }
+  .ui-bottom-nav-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 100%;
+  }
+  .ui-bottom-nav-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: var(--ui-bottom-nav-icon, 22px);
+  }
+  .ui-bottom-nav-icon svg {
+    grid-area: 1 / 1;
+    width: var(--ui-bottom-nav-icon, 22px);
+    height: var(--ui-bottom-nav-icon, 22px);
+  }
+  .ui-bottom-nav-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ui-bottom-nav-font, var(--_font, var(--ui-size-11)));
+    font-weight: var(--ui-weight-semibold);
+    line-height: 14px;
+  }
+  /* Without the script a group's pages are out of the bar, and the current tab draws its own light. */
+  .ui-bottom-nav:not([data-nav]) .ui-bottom-nav-item[data-in] {
+    display: none;
+  }
+  .ui-bottom-nav:not([data-nav]) .ui-bottom-nav-item[aria-current]:not([aria-current='false']) {
+    background: var(--_on-bg);
+  }
+  /* With it, each tab has its place (left, width) from the controller. */
+  .ui-bottom-nav[data-nav] .ui-bottom-nav-item {
+    position: absolute;
+    top: var(--_pad);
+    bottom: var(--_pad);
+  }
+  .ui-bottom-nav-item[data-off] {
+    visibility: hidden;
+  }
+  /* An open group is the way back: its icon gives its place to the arrow. (visibility, not
+  opacity: the lens draws every icon that is not hidden.) */
+  .ui-bottom-nav-back,
+  .ui-bottom-nav-item[data-back] .ui-bottom-nav-icon > :not(.ui-bottom-nav-back) {
+    visibility: hidden;
+  }
+  .ui-bottom-nav-item[data-back]:not([data-off]) .ui-bottom-nav-back {
+    visibility: inherit;
+  }
+  .ui-bottom-nav[data-moving] .ui-bottom-nav-item[data-back] .ui-bottom-nav-back,
+  .ui-bottom-nav[data-moving] .ui-bottom-nav-item[data-group]:not([data-back]) .ui-bottom-nav-icon {
+    animation: ui-bottom-nav-icon var(--ui-dur-base) var(--ui-ease-out);
+  }
+  @keyframes ui-bottom-nav-icon { from { opacity: 0; filter: blur(4px); } }
+  /* The highlight at rest: one pill, sliding from tab to tab. */
+  .ui-bottom-nav-pill,
+  .ui-bottom-nav-aim {
+    position: absolute;
+    top: var(--_pad);
+    bottom: var(--_pad);
+    border-radius: var(--_radius);
+    pointer-events: none;
+  }
+  .ui-bottom-nav-pill {
+    z-index: var(--ui-z-below);
+    background: var(--_on-bg);
+    visibility: hidden;
+  }
+  .ui-bottom-nav-pill[data-on] {
+    visibility: inherit;
+  }
+  .ui-bottom-nav[data-nav='ready']:not([data-moving]) .ui-bottom-nav-pill[data-on] {
+    transition-property: left, width;
+    transition-duration: 350ms;
+    transition-timing-function: var(--ui-ease-out);
+  }
+  @supports (transition-timing-function: linear(0, 1)) {
+    .ui-bottom-nav[data-nav='ready']:not([data-moving]) .ui-bottom-nav-pill[data-on] {
+      transition-timing-function: var(--ui-ease-spring);
+    }
+  }
+  /* While the bar changes, the current tab carries its light with it. */
+  .ui-bottom-nav-item[data-lit]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--_radius);
+    background: var(--_on-bg);
+  }
+  .ui-bottom-nav-item[data-group][data-lit]::before {
+    opacity: calc(1 - var(--_open, 0));
+  }
+  .ui-bottom-nav-aim {
+    color: var(--_ink);
+  }
+  .ui-bottom-nav-aim[data-current] {
+    color: var(--_on-ink);
+  }
+  .ui-bottom-nav-aim:not([data-on]) {
+    display: none;
+  }
+  /* The narrowest phones: six names share 276px. */
+  @media (max-width: 340px) {
+    .ui-bottom-nav {
+      --_least: 38;
+      --_font: 0.65625rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-bottom-nav[data-nav='ready']:not([data-moving]) .ui-bottom-nav-pill[data-on] {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .ui-bottom-nav-item[aria-current]:not([aria-current='false']) {
+      color: Highlight;
+    }
+  }
+}

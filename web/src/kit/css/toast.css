@@ -1,0 +1,128 @@
+/* Toast: a short note about something that just happened, with at most one action. Bottom centre,
+ * above the safe area, under sheets and their scrim (--ui-z-toast). The region is aria-live.
+ *
+ *   toast('Swap sent', { type: 'success', action: { label: 'View', onAction } })
+ *
+ * toast() and toastRegion() in the JS entry make these: a region (made on first use) holding a list,
+ * newest nearest the edge, each toast a .ui-toast (.ui-toast-text, .ui-toast-action, .ui-toast-close).
+ * data-tone ok | bad | warn marks the start edge. They come in with data-starting-style and leave
+ * with data-ending-style; a swipe moves them by --toast-swipe-x/-y.
+ * Theming: --ui-toast-bg  --ui-toast-ink  --ui-toast-border  --ui-toast-edge  --ui-toast-radius
+ *   --ui-toast-shadow  --ui-toast-width
+ */
+@layer ui-components {
+  .ui-toast-region {
+    position: fixed;
+    z-index: var(--ui-z-toast);
+    inset-inline: 0;
+    bottom: max(16px, calc(8px + env(safe-area-inset-bottom, 0px)));
+    padding: 0 var(--ui-space-4);
+    pointer-events: none;
+  }
+  .ui-toast-region > [data-slot='toast-list'] {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ui-space-2);
+  }
+  .ui-toast-region[data-side='bottom'] > [data-slot='toast-list'] {
+    flex-direction: column-reverse;
+  }
+  .ui-toast {
+    --_edge: var(--ui-toast-edge, transparent);
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-1);
+    width: 100%;
+    max-width: var(--ui-toast-width, 440px);
+    min-height: 44px;
+    padding: var(--ui-space-1) var(--ui-space-1) var(--ui-space-1) var(--ui-space-3-5);
+    border: var(--ui-toast-border, var(--ui-border-overlay, var(--ui-hairline) solid var(--ui-line)));
+    border-inline-start: 3px solid var(--_edge);
+    border-radius: var(--ui-toast-radius, var(--ui-radius-control));
+    background: var(--ui-toast-bg, var(--ui-surface));
+    color: var(--ui-toast-ink, var(--ui-ink));
+    font-size: var(--ui-text-label);
+    box-shadow: var(--ui-toast-shadow, var(--ui-shadow-overlay));
+    translate: var(--toast-swipe-x, 0px) var(--toast-swipe-y, 0px);
+    transition: opacity var(--ui-dur-base) var(--ui-ease-out), translate var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-toast[data-starting-style] {
+    opacity: 0;
+    translate: 0 8px;
+    transition: none;
+  }
+  .ui-toast[data-swiping] {
+    transition: none;
+  }
+  .ui-toast[data-tone='ok'] {
+    --_edge: var(--ui-toast-edge-ok, var(--ui-ok));
+  }
+  .ui-toast[data-tone='bad'] {
+    --_edge: var(--ui-toast-edge-bad, var(--ui-bad));
+  }
+  .ui-toast[data-tone='warn'] {
+    --_edge: var(--ui-toast-edge-warn, var(--ui-warn));
+  }
+  .ui-toast[data-ending-style] {
+    opacity: 0;
+    translate: var(--toast-swipe-x, 0px) calc(var(--toast-swipe-y, 0px) + 8px);
+    transition-duration: var(--ui-dur-fast);
+    transition-timing-function: var(--ui-ease-in);
+  }
+  .ui-toast[data-ending-style][data-swipe-direction='right'] {
+    translate: 110% 0;
+  }
+  .ui-toast[data-ending-style][data-swipe-direction='left'] {
+    translate: -110% 0;
+  }
+  .ui-toast[data-ending-style][data-swipe-direction='down'] {
+    translate: 0 100%;
+  }
+  .ui-toast[data-ending-style][data-swipe-direction='up'] {
+    translate: 0 -100%;
+  }
+  .ui-toast-desc {
+    opacity: 0.7;
+  }
+  .ui-toast-text {
+    flex: 1;
+    min-width: 0;
+    padding-block: var(--ui-space-2);
+    overflow-wrap: anywhere;
+  }
+  .ui-toast-action,
+  .ui-toast-close {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0 var(--ui-space-2-5);
+    border: 0;
+    border-radius: var(--ui-radius-8);
+    background: transparent;
+    color: inherit;
+    font-weight: var(--ui-weight-semibold);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .ui-toast-close {
+    padding: 0;
+    opacity: 0.75;
+  }
+  .ui-toast-action:focus-visible,
+  .ui-toast-close:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-toast {
+      transition-property: opacity;
+    }
+  }
+}
