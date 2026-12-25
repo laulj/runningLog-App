@@ -135,8 +135,8 @@ test('every screen fits, in light and dark', async ({ page }) => {
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
       await picture(page, `${name}-${colorScheme}`);
+      expect.soft(await layoutFaults(page), `${name}, ${colorScheme}`).toEqual([]);
     }
-    expect(await layoutFaults(page), name).toEqual([]);
   };
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Log every run.' })).toBeVisible();

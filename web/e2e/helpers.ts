@@ -60,13 +60,35 @@ export async function picture(page: Page, name: string) {
   await page.screenshot({ path: `screens/${test.info().project.name}-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
-/** What a person would see go wrong: a page wider than the screen, words cut off, or controls over each other. */
+/** What a person would see go wrong: a page wider than the screen, words cut off or too faint, or controls over each other. */
 export const layoutFaults = (page: Page) =>
   page.evaluate(() => {
     const faults: string[] = [];
     const name = (el: Element) =>
       `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)}"`;
     const seen = (el: Element) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !el.closest('.ui-sr-only, .ak-skip, [popover]');
+    // The browser itself turns every way of writing a colour into red, green, blue and alpha
+    const paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    const read = (colors: string[]) => {
+      paint.clearRect(0, 0, 1, 1);
+      for (const color of colors) {
+        paint.fillStyle = color;
+        paint.fillRect(0, 0, 1, 1);
+      }
+      return [...paint.getImageData(0, 0, 1, 1).data];
+    };
+    const light = (rgb: number[]) => {
+      const [r, g, b] = rgb.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    /** From 1 to 21. The accessibility rules ask for 4.5, or 3 for large words. */
+    const contrast = (el: Element) => {
+      const behind: string[] = [];
+      for (let up: Element | null = el; up; up = up.parentElement) behind.unshift(getComputedStyle(up).backgroundColor);
+      behind.unshift('Canvas');
+      const [a, b] = [light(read([...behind, getComputedStyle(el).color])), light(read(behind))];
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
     if (document.documentElement.scrollWidth > innerWidth) faults.push(`the page is ${document.documentElement.scrollWidth} wide`);
     for (const el of document.querySelectorAll<HTMLElement>('body *')) {
       const words = [...el.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim());
@@ -75,6 +97,11 @@ export const layoutFaults = (page: Page) =>
       if (box.width <= 1) continue; // kept for screen readers only
       if ( (box.left < -1 || box.right > innerWidth + 1)) faults.push(`off the screen: ${name(el)}`);
       if (getComputedStyle(el).overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1) faults.push(`cut off: ${name(el)}`);
+      // Drawn words lie on shapes, and a chosen option on a highlight that slides: neither is a background to read
+      if (el.closest('svg, .ui-segmented, .ui-bottom-nav, [disabled]')) continue;
+      const { fontSize, fontWeight } = getComputedStyle(el);
+      const large = parseFloat(fontSize) >= 24 || (parseFloat(fontSize) >= 18.66 && Number(fontWeight) >= 700);
+      if (contrast(el) < (large ? 3 : 4.5)) faults.push(`too faint, ${contrast(el).toFixed(1)}: ${name(el)}`);
     }
     // What stays in place while the page scrolls may lie over it
     const controls = [...document.querySelectorAll('a, button, input:not([type=radio]), select')].filter(

@@ -67,6 +67,7 @@
 @layer structures {
   .ak-brand { color: inherit; text-decoration: none; }
   .door-form { display: grid; gap: var(--ui-space-4); }
+  .s-alone > main { justify-items: center; align-content: start; }
   .s-page .ak-row select { width: auto; max-width: 12rem; }
   .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--ui-space-1); }
   .month > b { color: var(--ui-muted); font-size: var(--ui-text-caption); font-weight: var(--ui-weight-medium); }
