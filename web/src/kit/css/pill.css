@@ -1,0 +1,52 @@
+/* The sliding pill: one indicator per group that glides to the selected option (slidingPill()).
+ * The group sets --ui-pill-bg, --ui-pill-radius, --ui-pill-shadow and --ui-pill-press-scale; the
+ * controller sets position and size.
+ * From thefi: positioned with `translate` so a press `scale` grows it around its own centre; the
+ * transition turns on only after the first placement has painted; the settle is the spring
+ * measured from iOS's tab bar; reduced motion jumps, keeping only the fade. */
+@layer ui-components {
+  [data-pill] {
+    position: relative;
+    isolation: isolate;
+  }
+  [data-pill]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: var(--ui-z-below);
+    width: var(--ui-pill-w, 0);
+    height: var(--ui-pill-h, 0);
+    border-radius: var(--ui-pill-radius, var(--ui-radius-pill));
+    background: var(--ui-pill-bg, var(--ui-surface));
+    box-shadow: var(--ui-pill-shadow, none);
+    opacity: var(--ui-pill-on, 0);
+    translate: var(--ui-pill-x, 0) var(--ui-pill-y, 0);
+    pointer-events: none;
+  }
+  [data-pill='ready']::before {
+    transition:
+    translate var(--ui-pill-dur, var(--ui-dur-base)) var(--ui-ease-out),
+    width var(--ui-pill-dur, var(--ui-dur-base)) var(--ui-ease-out),
+    height var(--ui-dur-base) var(--ui-ease-out),
+    opacity var(--ui-dur-fast) var(--ui-ease-out),
+    scale var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  @supports (transition-timing-function: linear(0, 1)) {
+    [data-pill='ready']::before {
+      transition-timing-function: var(--ui-ease-spring), var(--ui-ease-spring), var(--ui-ease-out), var(--ui-ease-out), var(--ui-ease-out);
+    }
+  }
+  /* While a finger or the mouse is down on an option, the pill grows a little, as on iOS. */
+  [data-pill]:has(:active)::before {
+    scale: var(--ui-pill-press-scale, 1.04);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-pill='ready']::before {
+      transition: opacity var(--ui-dur-fast) var(--ui-ease-out);
+    }
+    [data-pill]:has(:active)::before {
+      scale: none;
+    }
+  }
+}

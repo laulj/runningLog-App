@@ -101,6 +101,14 @@ class AccountTests(TestCase):
         token = strict.get("/api/session").cookies["csrftoken"].value
         self.assertEqual(strict.post("/api/logout", headers={"X-CSRFToken": token}).status_code, 204)
 
+    def test_the_screens_are_handed_out(self):
+        with tempfile.TemporaryDirectory() as folder, override_settings(WEB_BUILD=Path(folder)):
+            self.assertContains(self.client.get("/"), "not built", status_code=503)
+            (Path(folder) / "index.html").write_text("<title>Running Log</title>")
+            for path, status in [("/", 200), ("/runs/7", 200), ("/charts", 200), ("/nope", 404)]:
+                with self.subTest(path=path):
+                    self.assertContains(self.client.get(path), "<title>Running Log", status_code=status)
+
     def test_unknown_addresses_answer_in_json(self):
         self.assertEqual(self.client.get("/api/nope").json(), {"error": "Not found.", "fields": {}})
 

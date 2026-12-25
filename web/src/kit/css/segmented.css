@@ -1,0 +1,130 @@
+/* Segmented control: one choice of a few, shown side by side, its selection one sliding pill.
+ *
+ * Native radios carry the behaviour: arrow keys move the choice, Tab enters and leaves the group,
+ * the value submits with a form. No script is needed to choose; slidingPill() only moves the pill.
+ *
+ *   <div class="ui-segmented" role="radiogroup" aria-label="Side" data-size="md">
+ *     <label class="ui-segmented-item"><input type="radio" name="side" value="earn" checked><span>Earn</span></label>
+ *     <label class="ui-segmented-item"><input type="radio" name="side" value="borrow"><span>Borrow</span></label>
+ *   </div>
+ *
+ * Without the script the selected item draws its own background (the same look, no slide).
+ * data-fill: the control takes its container's width and shares it evenly (thefi on phones).
+ * aria-orientation="vertical" on the track stacks the options (the glass lens then travels down).
+ *
+ * Theming: a theme sets the public --segmented-* properties on :root (they inherit). The component
+ * only reads them, with the defaults below, through private --_* properties; it never declares a
+ * public one, which would beat the theme. Sizes: sm (default) and md.
+ *   --ui-segmented-pad  --ui-segmented-gap  --ui-segmented-bg  --ui-segmented-border  --ui-segmented-radius
+ *   --ui-segmented-item-h-sm  --ui-segmented-item-h-md  --ui-segmented-item-pad-sm  --ui-segmented-item-pad-md
+ *   --ui-segmented-font-sm  --ui-segmented-font-md  --ui-segmented-weight  --ui-segmented-ink  --ui-segmented-on-ink
+ *   --ui-segmented-hover-ink  --ui-segmented-on-bg  --ui-segmented-on-shadow  --ui-segmented-press-scale
+ */
+@layer ui-components {
+  .ui-segmented {
+    --_pad: var(--ui-segmented-pad, var(--ui-space-0-5));
+    --_radius: var(--ui-segmented-radius, var(--ui-radius-control));
+    --_item-radius: max(0px, calc(var(--_radius) - var(--_pad)));
+    --_item-h: var(--ui-segmented-item-h-sm, calc(var(--ui-control-h-sm) - 2 * var(--_pad) - 2 * var(--ui-hairline)));
+    --_item-pad: var(--ui-segmented-item-pad-sm, var(--ui-space-2));
+    --_font: var(--ui-segmented-font-sm, var(--ui-text-label));
+    --_on-bg: var(--ui-segmented-on-bg, var(--ui-surface));
+    --_on-shadow: var(--ui-segmented-on-shadow, var(--ui-shadow-raised));
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    gap: var(--ui-segmented-gap, var(--ui-space-0-5));
+    width: fit-content;
+    padding: var(--_pad);
+    border: var(--ui-segmented-border, var(--ui-hairline) solid var(--ui-line));
+    border-radius: var(--_radius);
+    background: var(--ui-segmented-bg, var(--ui-surface-2));
+  }
+  .ui-segmented[data-size='md'] {
+    --_item-h: var(--ui-segmented-item-h-md, calc(var(--ui-control-h-md) - 2 * var(--_pad) - 2 * var(--ui-hairline)));
+    --_item-pad: var(--ui-segmented-item-pad-md, var(--ui-space-3));
+    --_font: var(--ui-segmented-font-md, var(--ui-text-body));
+  }
+  .ui-segmented[data-fill] {
+    display: flex;
+    width: 100%;
+  }
+  .ui-segmented[data-fill] .ui-segmented-item {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .ui-segmented-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-1);
+    min-height: var(--_item-h);
+    padding: 0 var(--_item-pad);
+    border-radius: var(--_item-radius);
+    font-size: var(--_font);
+    font-weight: var(--ui-segmented-weight, var(--ui-weight-medium));
+    color: var(--ui-segmented-ink, var(--ui-muted));
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    /* A quick second tap chooses again rather than zooming; a long press opens no callout. */
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    transition: color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-segmented-item:has(:checked) {
+    color: var(--ui-segmented-on-ink, var(--ui-ink));
+  }
+  /* Hover only where there is a pointer that hovers; on touch it would stick after a tap. */
+  @media (hover: hover) and (pointer: fine) {
+    .ui-segmented-item:hover:not(:has(:checked, :disabled)) {
+      color: var(--ui-segmented-hover-ink, var(--ui-segmented-on-ink, var(--ui-ink)));
+    }
+  }
+  /* The radio covers its label, invisible: clicks, keys and screen readers reach the real control. */
+  .ui-segmented-item > input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+    appearance: none;
+  }
+  .ui-segmented-item:has(:checked) {
+    background: var(--_on-bg);
+    box-shadow: var(--_on-shadow);
+  }
+  .ui-segmented-item:has(:focus-visible) {
+    box-shadow: var(--ui-focus-ring);
+  }
+  /* Upstream's tabs: aria-orientation="vertical" stacks the options, and an icon is 16px. */
+  .ui-segmented[aria-orientation='vertical'] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ui-segmented-item svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .ui-segmented-item:has(:disabled) {
+    color: var(--ui-faint);
+    cursor: default;
+  }
+  /* With the sliding pill on, the pill draws the selection and the items stay clear. */
+  .ui-segmented[data-pill] {
+    --ui-pill-bg: var(--_on-bg);
+    --ui-pill-shadow: var(--_on-shadow);
+    --ui-pill-radius: var(--_item-radius);
+    --ui-pill-press-scale: var(--ui-segmented-press-scale, 1.04);
+  }
+  .ui-segmented[data-pill] .ui-segmented-item:has(:checked) {
+    background: transparent;
+    box-shadow: none;
+  }
+  .ui-segmented[data-pill] .ui-segmented-item:has(:focus-visible) {
+    box-shadow: var(--ui-focus-ring);
+  }
+}

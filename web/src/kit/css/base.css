@@ -1,0 +1,62 @@
+/* The minimum every page needs: box sizing, the page's colours and font, the focus ring.
+No element styling beyond that: components style themselves. */
+@layer ui-base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: var(--ui-bg);
+    color: var(--ui-ink);
+    font-family: var(--ui-font-sans);
+    font-size: var(--ui-text-body);
+    line-height: var(--ui-leading-body);
+    font-feature-settings: var(--ui-font-features);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Form controls take the page's type, not the browser's. */
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+/* High contrast (forced colours) drops every box-shadow, and with it the focus ring: an outline takes
+its place, in the last layer so it wins over each part's own outline: none. */
+@layer ui-utilities {
+  @media (forced-colors: active) {
+    :focus-visible,
+    .ui-segmented-item:has(:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+    /* The row the arrow keys are on, in a menu or a list: its tint is dropped too. */
+    :is([role='option'], [role^='menuitem']):is([data-highlighted], :focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+/* Read by screen readers, not shown. */
+@layer ui-utilities {
+  .ui-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}

@@ -1,0 +1,28 @@
+/* Card: a surface that groups one thing. Lifted in apps with elevation, a hairline in flat ones
+ * (--ui-shadow-raised turns into a hairline at --ui-elevation-strength 0). data-flush drops the padding.
+ *
+ *   <section class="ui-card"><h2 class="ui-card-title">Positions</h2>…</section>
+ *
+ * Theming: --ui-card-bg  --ui-card-border  --ui-card-shadow  --ui-card-radius  --ui-card-pad  --ui-card-gap
+ */
+@layer ui-components {
+  .ui-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-card-gap, var(--ui-space-3));
+    min-width: 0;
+    padding: var(--ui-card-pad, var(--ui-pad-panel));
+    border: var(--ui-card-border, var(--ui-border-panel, none));
+    border-radius: var(--ui-card-radius, var(--ui-radius-panel));
+    background: var(--ui-card-bg, var(--ui-surface));
+    box-shadow: var(--ui-card-shadow, var(--ui-shadow-panel, var(--ui-shadow-raised)));
+  }
+  .ui-card-title {
+    margin: 0;
+    font-family: var(--ui-font-title, inherit);
+    font-stretch: var(--ui-title-stretch, inherit);
+    font-size: var(--ui-title-size, var(--ui-text-title));
+    font-weight: var(--ui-title-weight, var(--ui-weight-semibold));
+    line-height: var(--ui-leading-tight);
+  }
+}

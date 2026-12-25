@@ -1,0 +1,61 @@
+/* What the structures ask of a look beyond what it has today: values only. First what holds where a look says nothing,
+ * then the few that some look needs otherwise. If a structure is built, these go into kit/themes/<look>/app.css. */
+@layer ui-tokens, ui-theme, ui-base, ui-components, ui-utilities, app-kit, structures;
+@layer ui-tokens {
+  :root {
+    /* a list whose rows open beside it stands on what a table stands on; the tiles of a board */
+    --s-list-bg: var(--ui-table-bg, var(--ui-surface));
+    --s-list-border: var(--ui-table-border, var(--ui-border-panel, 0 solid transparent));
+    --s-list-radius: var(--ui-table-radius, var(--ui-radius-panel));
+    --s-list-shadow: var(--ui-table-shadow, 0 0 #0000);
+    --s-item-on-bg: var(--ui-table-selected-bg, var(--ui-accent-weak));
+    --s-tile-bg: var(--ui-surface);
+    --s-tile-border: var(--ui-border-panel, 0 solid transparent);
+    --s-tile-shadow: var(--ui-card-shadow, var(--ui-shadow-panel, var(--ui-shadow-raised)));
+    --s-tile-gap: var(--ui-space-2-5);
+    --s-tile-radius: var(--ui-radius-control);
+    /* a tile that is switched off, or that nobody hears from */
+    --s-tile-off-bg: transparent;
+    /* words that stand free on the page, with no card around them: what happened tonight, a room that is open */
+    --s-free-pad: 0;
+    --s-free-bg: transparent;
+    --s-free-border: 0 solid transparent;
+    --s-free-radius: 0;
+    --s-free-shadow: 0 0 #0000;
+    /* places on top: the bar, and a mark that was made for a list down the side */
+    --s-top-h: 64px;
+    --s-top-inset: var(--ak-rail-inset);
+    --s-top-bg: var(--ak-top-bg);
+    --s-top-edge: var(--ak-top-edge);
+    --s-top-ink: var(--ak-top-ink);
+    --s-top-ink-2: var(--ak-rail-ink-2);
+    /* the places one is not on */
+    --s-top-radius: var(--ak-rail-radius);
+    --s-link-gap: var(--ui-space-1);
+    --s-link-pad: var(--ui-space-3-5);
+    --s-link-pad-end: var(--s-link-pad);
+    --s-page-radius: 0px;
+    /* one thing at a time stands on the look's sign-in card; how far one is, at its end or in its middle */
+    --s-door-pad: var(--ui-space-6);
+    --s-door-count: end;
+    /* a switch on a sheet, and the room inside the first sheet of a page */
+    --s-sheet-segmented: var(--ui-segmented-bg, var(--ui-surface-2));
+    --s-first-pad: clamp(var(--ui-space-4), 2.4vw, var(--ui-space-8));
+    --s-last-pad: var(--ui-card-pad, var(--ui-pad-panel));
+    /* what an opened record stands on where it is a page of its own */
+    --s-pushed-bg: transparent;
+    /* lines over time */
+    --s-line: color-mix(in oklab, var(--ui-accent) 62%, var(--ui-accent-text, var(--ui-accent)));
+    --s-area: color-mix(in srgb, var(--ui-accent) 20%, transparent);
+    --s-bar: var(--s-line);
+    --s-bar-on: var(--ui-ink);
+  }
+}
+@layer ui-theme {
+  :root[data-look='signboard'] {
+    --s-item-on-bg: light-dark(#ffef9c, #27335f);
+    --s-tile-gap: var(--ui-space-2);
+    --s-tile-border: 2px solid var(--ui-line);
+    --s-top-ink-2: var(--ak-paint-ink);
+  }
+}

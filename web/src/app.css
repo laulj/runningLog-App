@@ -1,0 +1,108 @@
+/* What Running Log adds to the kits in src/kit: its colour, the track, the month and the run form. */
+@layer ui-theme {
+  :root {
+    /* clientColour('#21733f'), from app-kit/frame/client-colour.ts */
+    --ui-accent: light-dark(#21733f, #529269);
+    --ui-accent-hover: light-dark(#1c6135, #6ea381);
+    --ui-accent-ink: light-dark(#ffffff, #14181a);
+    --ui-accent-text: light-dark(#1e6839, #86b396);
+    --ak-paint: light-dark(#21733f, #1d6537);
+    --ak-paint-ink: #ffffff;
+    /* the look's greys, turned from blue to neutral so that they sit beside green */
+    --ui-bg: light-dark(#ffffff, #101312);
+    --ui-surface: light-dark(#ffffff, #181d1b);
+    --ui-surface-2: light-dark(#f0f3f1, #222926);
+    --ui-surface-3: light-dark(#dfe5e1, #2f3834);
+    --ui-line: light-dark(#d0d8d3, #36403b);
+    --ui-line-strong: light-dark(#111614, #98a69f);
+    --ui-ink: light-dark(#111614, #f3f6f4);
+    --ui-ink-2: light-dark(#333c38, #ccd5d0);
+    --ui-muted: light-dark(#525d57, #a5b1ab);
+    --ui-faint: light-dark(#6d7872, #7e8a84);
+    --look-letter: #111614;
+    /* the track itself, and nothing else, is red */
+    --track: light-dark(#ad3a26, #93301f);
+    --track-2: light-dark(#bb4731, #a03a27);
+    --grass: light-dark(#2f8f4e, #226b3b);
+  }
+}
+@layer ui-theme {
+  .site {
+    --site-font-display: var(--ui-font-title);
+    --site-display-weight: 850;
+    --site-display-leading: 0.88;
+    --site-display-track: -0.005em;
+    --site-display: clamp(4.25rem, 1.9rem + 8vw, 8.25rem);
+    --site-h2: clamp(2.75rem, 2rem + 3vw, 4.25rem);
+    --site-h3: 1.375rem;
+    --site-brand: 1.875rem;
+    --site-link: var(--ui-accent-text);
+    --ui-text-body: 1.125rem;
+    --ui-radius-control: calc(12px * var(--ui-radius-scale));
+  }
+}
+@layer site {
+  .site { font-size: var(--ui-text-body); line-height: var(--ui-leading-body); }
+  .site .site-head a.brand { padding: 10px 14px; background: var(--ak-paint); color: var(--ak-paint-ink); }
+  .site .site-head-in > .ui-button { margin-inline-start: auto; }
+  .site .site-head-in > .ui-button + .ui-button { margin-inline-start: 0; }
+  .site ol.index h3 { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .site ol.index h3::before { font-size: 2.25rem; line-height: 0.8; }
+
+  /* the opening: one Thursday on the bend, lap by lap */
+  .bend { display: grid; gap: var(--ui-space-4); min-width: 0; }
+  .bend svg { display: block; width: 100%; height: auto; }
+  .bend .lane { fill: none; stroke: var(--track); stroke-width: 60; }
+  .bend .lane[data-odd] { stroke: var(--track-2); }
+  .bend .grass { fill: var(--grass); }
+  .bend .mark { fill: #fff; }
+  .bend .rule { fill: none; stroke: #fff; stroke-width: 3; }
+  .bend .start { stroke-width: 7; }
+  .bend .ran { fill: none; stroke: var(--look-sticker); stroke-width: 14; stroke-linecap: round; }
+  .bend text { font-family: var(--ui-font-title); font-weight: 750; font-size: 34px; fill: #fff; text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+  .bend .sum { font-size: 84px; font-weight: 850; }
+  .bend .pick { display: grid; gap: var(--ui-space-2); }
+  .bend .pick p { font-weight: var(--ui-weight-semibold); }
+}
+@layer structures {
+  .ak-brand { color: inherit; text-decoration: none; }
+  .door-form { display: grid; gap: var(--ui-space-4); }
+  .s-page .ak-row select { width: auto; max-width: 12rem; }
+  .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--ui-space-1); }
+  .month > b { color: var(--ui-muted); font-size: var(--ui-text-caption); font-weight: var(--ui-weight-medium); }
+  .month > div { display: grid; align-content: start; gap: 1px; min-height: 4.75rem; padding: var(--ui-space-1) var(--ui-space-1-5); border-block-start: 2px solid var(--ui-line); }
+  .month > div > span { justify-self: start; color: var(--ui-muted); font-size: var(--ui-text-caption); font-variant-numeric: tabular-nums; }
+  .month [data-ran] { border-color: var(--ui-accent); background: var(--ui-accent-weak); }
+  .month a { color: inherit; font-family: var(--ui-font-title); font-size: 1.875rem; font-weight: 800; line-height: 0.95; text-decoration: none; }
+  .month a:hover { color: var(--ui-accent-text); }
+  .month [data-now] > span { padding: 0 6px; border-radius: var(--ui-radius-4); background: var(--look-sticker); box-shadow: inset 0 0 0 2px var(--look-letter); color: var(--look-letter); font-weight: 700; }
+  .month .out { border-color: transparent; }
+  .s-plot .s-bars > i { --s-bar: color-mix(in oklab, var(--ui-accent) 55%, var(--ui-surface)); --s-bar-on: var(--ui-accent); }
+  .laps .s-sides { min-width: 2.4rem; }
+  .laps .s-field { margin-inline-end: 3.75rem; height: 240px; cursor: auto; }
+  .laps .s-marks { margin-inline-end: 3.75rem; }
+  .s-marks > span { translate: -50% 0; }
+  .laps .s-marks > span:first-child { translate: 0 0; }
+  .laps .s-marks > span:last-child { translate: -100% 0; }
+  .laps [data-old] > .s-line { stroke: var(--ui-faint); stroke-width: 1.5; }
+  .laps .s-said-here[data-new] { color: var(--ui-ink); font-weight: 700; }
+  .stack { display: grid; gap: var(--ui-space-5); }
+  .run-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-4); max-width: 40rem; }
+  .run-form > [data-wide] { grid-column: 1 / -1; }
+  .run-form .laps-in { display: grid; gap: var(--ui-space-2); margin: 0; padding: 0; border: 0; }
+  .run-form .laps-in > div { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-2); }
+  .pace b { font-family: var(--ui-font-title); font-size: 3rem; font-weight: 850; line-height: 0.9; font-variant-numeric: tabular-nums; }
+  dialog.ask { width: min(27rem, calc(100% - 2rem)); padding: var(--ui-space-6); color: var(--ui-ink); }
+  dialog.ask:not([open]) { display: none; }
+  dialog.ask::backdrop { background: var(--ui-scrim); }
+  dialog.ask form { display: grid; gap: var(--ui-space-4); }
+  dialog.ask p { margin: 0; }
+  @media (width < 900px) {
+    .bar-marks > [data-skip] { display: none; }
+    .s-page > .ak-head > .ak-row > .ui-button[data-variant='primary'] { flex: 1 1 auto; }
+    .month { gap: 3px; }
+    .month > div { min-height: 3.75rem; padding-inline: 2px; }
+    .month a { font-size: 1.625rem; }
+  }
+  @media (width < 480px) { .run-form { grid-template-columns: minmax(0, 1fr); } }
+}

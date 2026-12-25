@@ -1,0 +1,80 @@
+/* Field: a label, its input, and a help or error line. Inputs are native (input, textarea, select).
+ * .ui-input-affix draws an input and its unit ("%", "min") as one field.
+ *
+ *   <label class="ui-field">
+ *     <span class="ui-field-label">Slippage</span>
+ *     <span class="ui-input-affix"><input class="ui-input" inputmode="decimal" value="0.5"><span>%</span></span>
+ *     <span class="ui-field-help">Above 1% is unusual.</span>
+ *   </label>
+ *
+ * aria-invalid="true" on the input marks an error; put the message in .ui-field-error.
+ * Theming: --ui-input-h  --ui-input-pad  --ui-input-radius  --ui-input-bg  --ui-input-border
+ *   --ui-input-focus-bg  --ui-input-focus-border  --ui-field-label-ink  --ui-field-label-weight
+ */
+@layer ui-components {
+  .ui-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-field-gap, var(--ui-space-1-5));
+    min-width: 0;
+  }
+  .ui-field-label {
+    font-size: var(--ui-field-label-font, var(--ui-text-label));
+    font-weight: var(--ui-field-label-weight, var(--ui-weight-medium));
+    color: var(--ui-field-label-ink, var(--ui-ink));
+  }
+  .ui-field-error {
+    font-size: var(--ui-text-caption);
+    line-height: var(--ui-leading-body);
+    color: var(--ui-muted);
+  }
+  .ui-field-error {
+    color: var(--ui-bad);
+  }
+  .ui-input {
+    --_bg: var(--ui-input-bg, var(--ui-surface));
+    --_border: var(--ui-input-border, var(--ui-border-control, var(--ui-hairline) solid var(--ui-line-strong)));
+    width: 100%;
+    min-height: var(--ui-input-h, var(--ui-control-h-md));
+    border: var(--_border);
+    border-radius: var(--ui-input-radius, var(--ui-radius-control));
+    background: var(--_bg);
+    color: var(--ui-ink);
+    transition: background-color var(--ui-dur-fast) var(--ui-ease-out), border-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-input {
+    padding: 0 var(--ui-input-pad, var(--ui-space-3));
+    outline: none;
+  }
+  textarea.ui-input {
+    min-height: 72px;
+    padding-block: var(--ui-space-2);
+    resize: vertical;
+  }
+  select.ui-input {
+    appearance: none;
+    padding-inline-end: var(--ui-space-8);
+    background-image: linear-gradient(45deg, transparent 50%, var(--ui-muted) 50%), linear-gradient(135deg, var(--ui-muted) 50%, transparent 50%);
+    background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+  .ui-input::placeholder {
+    color: var(--ui-faint);
+  }
+  .ui-input:focus {
+    background-color: var(--ui-input-focus-bg, var(--_bg));
+  }
+  .ui-input:focus-visible {
+    border-color: var(--ui-input-focus-border, var(--ui-accent));
+    box-shadow: var(--ui-input-focus-ring, 0 0 0 1px var(--ui-accent));
+  }
+  .ui-input[aria-invalid='true'] {
+    border-color: var(--ui-bad);
+    box-shadow: 0 0 0 1px var(--ui-bad);
+  }
+  .ui-input:disabled {
+    color: var(--ui-muted);
+    cursor: not-allowed;
+  }
+}

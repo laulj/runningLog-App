@@ -36,5 +36,9 @@ yarn-error.log*
 
 # new server
 server/staticfiles/
+server/web_build/
+web/screens/
+web/test-results/
+web/playwright-report/
 server/.venv/
 *.sqlite3

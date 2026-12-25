@@ -1,0 +1,209 @@
+/* The surround. The look gives every colour, corner and size (look.css says which); this file only says where things go.
+ * 900px is where the rail becomes a bar: below it a list beside a rail would be too narrow for its columns. */
+@layer ui-tokens, ui-theme, ui-base, ui-components, ui-utilities, app-kit;
+@layer app-kit {
+  /* On a phone, and under a finger, a control has room for it, whatever the app's look asks for on a desk. */
+  @media (width < 900px), (pointer: coarse) {
+    :root {
+      --ui-control-h-sm: 40px;
+      --ui-control-h-md: 44px;
+      --ui-control-h-lg: 48px;
+      --ui-row-h: 52px;
+      --ui-segmented-item-h-md: 40px;
+      --ui-menu-item-h: 44px;
+    }
+    /* Room for the finger both ways: "All" is a short word. */
+    .ui-segmented-item {
+      min-width: var(--ui-segmented-item-h-md);
+    }
+    /* An iPhone zooms the whole page into a field whose text is under 16px. */
+    .ui-input {
+      font-size: 16px;
+    }
+  }
+  .ak-icon,
+  .ak-link > svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+  .ak-icon,
+  .ak-link > svg,
+  .ak-bar svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ak-brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-1) var(--ui-space-2);
+    min-width: 0;
+    font-family: var(--ak-brand-font);
+    font-size: var(--ak-brand-size, var(--ui-text-title));
+    font-weight: var(--ak-brand-weight, var(--ui-weight-semibold));
+    line-height: var(--ui-leading-tight);
+  }
+  .ak-skip {
+    position: fixed;
+    inset: var(--ui-space-2) auto auto var(--ui-space-2);
+    z-index: var(--ui-z-toast);
+  }
+  .ak-skip:not(:focus-visible) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+  /* ── wide: a rail beside the page ── */
+  body {
+    background: var(--ak-ground);
+    background-attachment: fixed;
+  }
+  .ak-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2-5);
+    width: 100%;
+    min-height: max(var(--ak-link-h), var(--ui-control-h-md));
+    /* never less than a finger needs, where there is one */
+    padding: var(--ui-space-1) var(--ui-space-2-5);
+    border: 0;
+    border-radius: var(--ak-link-radius);
+    background: var(--ak-link-bg);
+    box-shadow: var(--ak-link-shadow);
+    color: var(--ak-rail-ink-2);
+    font-family: var(--ak-link-font);
+    font-size: var(--ak-link-size);
+    font-weight: var(--ak-link-weight);
+    letter-spacing: var(--ak-link-track);
+    line-height: var(--ui-leading-tight);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ak-link > svg {
+    width: var(--ak-link-icon);
+    height: var(--ak-link-icon);
+    margin-inline-end: calc(-1 * max(0px, var(--ui-space-2-5) - var(--ak-link-icon) * 99));
+  }
+  .ak-link::before {
+    content: '';
+    position: absolute;
+    inset: var(--ak-mark-inset);
+    width: var(--ak-mark-w);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ak-mark-off);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ak-link:hover {
+      background: var(--ak-link-hover-bg);
+      color: var(--ak-rail-ink);
+    }
+  }
+  .ak-link[aria-current='page'] {
+    background: var(--ak-link-on-bg);
+    box-shadow: var(--ak-link-on-shadow);
+    color: var(--ak-link-on-ink);
+    font-weight: var(--ak-link-on-weight);
+    text-decoration: var(--ak-link-on-rule);
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.3em;
+    translate: 0 var(--ak-link-on-shift);
+  }
+  .ak-link[aria-current='page'] > svg {
+    color: var(--ak-link-on-icon);
+  }
+  .ak-link[aria-current='page']::before {
+    background: var(--ak-mark);
+    box-shadow: var(--ak-mark-shadow);
+  }
+  .ak-link:focus-visible {
+    box-shadow: var(--ui-focus-ring);
+  }
+  /* High contrast takes every ground away, and with it what most looks mark the page by. */
+  @media (forced-colors: active) {
+    .ak-link[aria-current='page'],
+    .ak-link[aria-current='page'] > svg {
+      color: Highlight;
+    }
+    .ak-link[aria-current='page']::before {
+      background: Highlight;
+    }
+  }
+  /* ── the person's menu ── */
+  .ak-account-open {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2-5);
+    width: 100%;
+    min-height: var(--ui-control-h-lg);
+    padding: var(--ui-space-1-5) var(--ui-space-2-5);
+    border: 0;
+    border-radius: var(--ak-link-radius);
+    background: none;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ak-account-open:hover {
+      background: var(--ak-link-hover-bg);
+      color: var(--ak-rail-ink);
+    }
+  }
+  .ak-menu-body p > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ak-menu-body b {
+    font-weight: var(--ui-weight-semibold);
+  }
+  .ak-menu-body small {
+    display: block;
+    color: var(--ui-muted);
+    font-size: var(--ui-text-caption);
+  }
+  .ak-menu {
+    width: min(18rem, calc(100vw - var(--ui-space-6)));
+    max-height: calc(100dvh - 8rem);
+  }
+  .ak-menu-body {
+    display: grid;
+    gap: var(--ui-space-3);
+    font-size: var(--ui-text-body);
+  }
+  .ak-menu-body p {
+    margin: 0;
+    min-width: 0;
+  }
+  .ak-menu-body b {
+    display: block;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  /* ── a phone: the person's menu at the top, the pages in shared-ui's bar at the bottom, both in reach while the page
+   * scrolls ── */
+  .ak-bar {
+    display: none;
+  }
+  @media (width < 900px) {
+    .ak-bar {
+      display: flex;
+    }
+    .ak-account-open {
+      width: auto;
+      min-width: var(--ui-control-h-md);
+      justify-content: center;
+    }
+    .ak-account-open .ak-icon:first-child {
+      width: 24px;
+      height: 24px;
+    }
+  }
+}

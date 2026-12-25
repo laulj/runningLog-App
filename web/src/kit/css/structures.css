@@ -1,0 +1,435 @@
+/* Where things go in the five structures. Every colour, corner, size and face is a value of the look. */
+@layer ui-tokens, ui-theme, ui-base, ui-components, ui-utilities, app-kit, structures;
+@layer structures {
+  /* ── what all have ── */
+  :is(.s-page, .s-user, .s-alone) :is(p, ul, ol, dl, dd, figure, blockquote, h2, h3) {
+    margin: 0;
+  }
+  :is(.s-page, .s-user, .s-alone) :is(ul, ol, blockquote):not(.ui-card, .s-do) {
+    padding: 0;
+  }
+  :is(.s-page, .s-user, .s-alone) :is(ul, ol):not(.s-do) {
+    list-style: none;
+  }
+  .s-title {
+    font-family: var(--ui-font-title, inherit);
+    font-stretch: var(--ui-title-stretch, inherit);
+    font-size: var(--ui-title-size, var(--ui-text-title));
+    font-weight: var(--ui-title-weight, var(--ui-weight-semibold));
+    line-height: var(--ui-leading-tight);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .s-title:focus,
+  .s-door h1:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .s-plain {
+    color: var(--ui-ink-2);
+    text-wrap: pretty;
+  }
+  .s-page time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* A page is as wide as the window leaves it beside the rail: how much stands side by side follows from that. Without a
+   * rail the rules below are a phone's, and nothing is measured: some browsers keep a fixed bar inside what is measured. */
+  @media (width >= 900px) {
+    .s-page {
+      container: s-page / inline-size;
+    }
+  }
+  /* What was opened is a page of its own where only one of the two has room. Its way back stands on top, its act at the
+   * bottom under the thumb, and the bar of places gives way to it. */
+  .s-back {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: calc(-1 * var(--ui-space-3)) 0 0 calc(-1 * var(--ui-space-2));
+    color: var(--ui-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .s-back .ui-button {
+    padding-inline: var(--ui-space-1-5) var(--ui-space-3);
+    gap: var(--ui-space-1);
+  }
+  @media (width < 900px) {
+    :root:has(.ak-bar):not(:has(.s-page[data-pushed])) .ui-toast-region {
+      bottom: var(--ui-bottom-nav-space);
+    }
+  }
+  :is(.s-record, .s-open, .s-beside).ui-card {
+    padding: var(--s-last-pad);
+  }
+  .s-nothing {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--ui-space-2);
+    min-height: 40dvh;
+    text-align: center;
+    color: var(--ui-ink-2);
+  }
+  .s-nothing .s-title {
+    color: var(--ui-ink);
+  }
+  /* Where there is no room for both, one of the two goes: `--s-one` is `none` there, and has no value elsewhere. */
+  .s-page > * {
+    --s-one: none;
+  }
+  @container s-page (width >= 42rem) {
+    .s-page > * {
+      --s-one: initial;
+    }
+  }
+  .s-line {
+    fill: none;
+    stroke: var(--ui-ink-2);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .s-line[data-tone='bad'] {
+    stroke: var(--ui-bad);
+    stroke-width: 2.25;
+  }
+  /* ── lines and bars ── */
+  .s-plot {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--ui-space-2);
+    font-size: var(--ui-text-caption);
+    color: var(--ui-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .s-sides {
+    position: relative;
+    min-width: 1.6rem;
+  }
+  .s-sides span {
+    position: absolute;
+    inset-inline-end: 0;
+    translate: 0 -50%;
+    white-space: nowrap;
+  }
+  .s-plot[data-tall] .s-sides {
+    min-width: 2.9rem;
+  }
+  .s-field {
+    position: relative;
+    height: 128px;
+    outline-offset: 3px;
+    touch-action: pan-y;
+    cursor: crosshair;
+  }
+  .s-plot[data-tall] .s-field {
+    height: clamp(150px, 24dvh, 220px);
+  }
+  .s-field:focus-visible {
+    border-radius: var(--ui-radius-4);
+  }
+  .s-field > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .s-grid {
+    stroke: var(--ui-line);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .s-plot .s-line {
+    stroke: var(--s-line);
+    stroke-width: 2;
+  }
+  .s-plot .s-line[data-tone='bad'] {
+    stroke: var(--ui-bad);
+    stroke-width: 2.5;
+  }
+  .s-said-here {
+    position: absolute;
+    translate: 8px -50%;
+    color: var(--ui-ink-2);
+    white-space: nowrap;
+  }
+  .s-said-here[data-in] {
+    translate: calc(-100% - 8px) -50%;
+  }
+  .s-dot {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    translate: -50% -50%;
+    border: 2px solid var(--ui-surface);
+    border-radius: 50%;
+    background: var(--s-line);
+  }
+  .s-tip {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 0;
+    translate: 10px 0;
+    display: grid;
+    padding: var(--ui-space-1-5) var(--ui-space-2-5);
+    border: var(--ui-border-overlay, var(--ui-hairline) solid var(--ui-line));
+    border-radius: var(--ui-radius-control);
+    background: var(--ui-surface);
+    color: var(--ui-ink-2);
+    box-shadow: var(--ui-shadow-overlay);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .s-tip[data-left] {
+    translate: calc(-100% - 10px) 0;
+  }
+  .s-tip b {
+    color: var(--ui-ink);
+    font-weight: var(--ui-weight-semibold);
+  }
+  .s-marks {
+    position: relative;
+    grid-column: 2;
+    height: 1.6em;
+    margin-block-start: var(--ui-space-1);
+  }
+  .s-marks span {
+    position: absolute;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+  .s-marks span:first-child {
+    translate: 0 0;
+  }
+  .s-bars {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: end;
+  }
+  .s-bars > i {
+    flex: 1 1 0;
+    max-width: 24px;
+    margin-inline: auto;
+    border-inline: 1px solid transparent;
+    border-radius: min(4px, var(--ui-radius-4)) min(4px, var(--ui-radius-4)) 0 0;
+    background: var(--s-bar);
+    background-clip: padding-box;
+  }
+  .s-bars > i[data-on] {
+    background-color: var(--s-bar-on);
+  }
+  .s-plain-table {
+    width: min(100%, 22rem);
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .s-plain-table :is(th, td) {
+    padding: var(--ui-space-1) 0;
+    border-block-end: var(--ui-hairline) solid var(--ui-line);
+    font-weight: inherit;
+    text-align: start;
+  }
+  .s-plain-table td {
+    text-align: end;
+  }
+  /* ── 4. a few places, on top ── */
+  .s-user,
+  .s-alone {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+  .s-top {
+    position: sticky;
+    inset-block-start: var(--s-top-inset);
+    z-index: var(--ui-z-nav);
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-8);
+    min-height: var(--s-top-h);
+    padding-inline: max(var(--ui-space-6), (100vw - 72rem) / 2);
+    border-block-end: var(--s-top-edge);
+    background: var(--s-top-bg);
+    color: var(--s-top-ink);
+  }
+  .s-links {
+    display: flex;
+    flex: 1;
+    gap: var(--s-link-gap);
+    min-width: 0;
+  }
+  .s-links {
+    --ak-rail-ink-2: var(--s-top-ink-2);
+  }
+  .s-links .ak-link {
+    width: auto;
+    padding-inline: var(--s-link-pad) var(--s-link-pad-end);
+    white-space: nowrap;
+  }
+  .s-top .ak-account-open {
+    width: auto;
+  }
+  .s-user > main,
+  .s-alone > main {
+    --_x: max(var(--ui-space-6), (100vw - 72rem) / 2);
+    --_top: var(--ui-space-8);
+    flex: 1;
+    min-width: 0;
+    padding: var(--_top) var(--_x) var(--ui-space-12);
+  }
+  .s-user > main {
+    margin-block-start: var(--ak-page-top);
+    border-radius: var(--s-page-radius);
+    background: var(--ak-page-bg);
+    box-shadow: var(--ak-page-shadow);
+    container: s-page / inline-size;
+  }
+  .s-user > main:focus {
+    outline: none;
+  }
+  .s-here {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-5);
+    align-items: start;
+  }
+  .s-first {
+    gap: var(--ui-space-5);
+  }
+  .s-first.ui-card {
+    padding: var(--s-first-pad);
+  }
+  .s-lead {
+    font-family: var(--ui-font-title, inherit);
+    font-stretch: var(--ui-title-stretch, inherit);
+    font-size: max(1.5rem, var(--ui-title-size, 0rem));
+    font-weight: var(--ui-title-weight, var(--ui-weight-semibold));
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .s-beside {
+    gap: 0;
+  }
+  .s-beside > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--ui-space-3);
+    padding-block: var(--ui-space-3);
+    border-block-end: var(--ui-hairline) solid var(--ui-line);
+  }
+  .s-beside > li:first-child {
+    padding-block-start: 0;
+  }
+  .s-beside > li:last-child {
+    padding-block-end: 0;
+    border: 0;
+  }
+  .s-beside > li > b {
+    font-weight: var(--ui-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+  .s-beside > li > small {
+    grid-column: 1 / -1;
+    color: var(--ui-ink-2);
+    font-size: var(--ui-text-label);
+  }
+  .s-beside > li > .ui-button {
+    grid-column: 1 / -1;
+    margin-block-start: var(--ui-space-2-5);
+  }
+  .s-beside:not(ul) {
+    gap: var(--ui-space-3);
+  }
+  @container s-page (width >= 54rem) {
+    .s-here {
+      grid-template-columns: minmax(0, 1fr) clamp(17rem, 28%, 21rem);
+      gap: var(--ui-space-6);
+    }
+  }
+  /* ── 5. one thing at a time ── */
+  .s-alone > .s-top {
+    justify-content: space-between;
+  }
+  .s-alone > .s-top .ui-button {
+    color: inherit;
+  }
+  .s-alone > main {
+    display: grid;
+  }
+  .s-door {
+    --ui-segmented-bg: var(--s-sheet-segmented);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-5);
+    width: min(100%, 29rem);
+    padding: var(--s-door-pad);
+    border: var(--ui-card-border, var(--ui-border-panel, none));
+    border-radius: var(--ak-door-radius);
+    background: var(--ui-card-bg, var(--ui-surface));
+    box-shadow: var(--ui-card-shadow, var(--ui-shadow-panel, var(--ui-shadow-raised)));
+  }
+  .s-door h1 {
+    margin: 0;
+    font-family: var(--ui-font-title, inherit);
+    font-stretch: var(--ui-title-stretch, inherit);
+    font-size: var(--ak-title-size);
+    font-weight: var(--ak-title-weight);
+    letter-spacing: var(--ak-title-track);
+    line-height: var(--ak-title-leading);
+    text-align: var(--ak-door-align);
+    text-wrap: balance;
+  }
+  .s-door > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2;
+    object-fit: cover;
+    border-radius: var(--ui-radius-control);
+  }
+  /* ── a phone ── */
+  @media (width < 900px) {
+    .s-top {
+      inset-block-start: 0;
+      justify-content: space-between;
+      gap: var(--ui-space-3);
+      min-height: 56px;
+      margin: 0;
+      padding: env(safe-area-inset-top) var(--ui-space-2) 0 var(--ui-space-4);
+      border: 0;
+      border-block-end: var(--ak-top-edge);
+      border-radius: 0;
+      background: var(--ak-top-bg);
+      backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+    }
+    .s-links {
+      display: none;
+    }
+    .s-user > main,
+    .s-alone > main {
+      --_x: var(--ui-space-4);
+      --_top: var(--ui-space-5);
+      margin: 0;
+    }
+    .s-user > main {
+      padding-block-end: calc(var(--ui-space-8) + var(--ui-bottom-nav-space));
+    }
+    .s-alone > main {
+      padding: 0;
+    }
+    /* The question fills the screen, and what goes on stands under the thumb, under the sentence so far. */
+    .s-door {
+      width: 100%;
+      max-width: 34rem;
+      min-height: calc(100dvh - 56px);
+      padding: var(--ui-space-3) var(--ui-space-4) max(var(--ui-space-4), env(safe-area-inset-bottom));
+      border: 0;
+      border-radius: var(--s-page-radius);
+      box-shadow: none;
+    }
+  }
+}

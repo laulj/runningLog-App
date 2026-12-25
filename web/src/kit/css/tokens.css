@@ -1,0 +1,233 @@
+/* shared-ui tokens.
+ *
+ * Merged from Theseus's console kit (structure: seeds, derived, scales; light-dark(); density)
+ * and thefi (motion, elevation, phone sizes). Three tiers:
+ *   SEEDS    what a theme changes. Colours are light-dark(LIGHT, DARK). Override in your theme
+ *            file (@layer ui-theme), never here.
+ *   DERIVED  tints, lines, shadows and glass, mixed from the seeds. They follow the seeds.
+ *   SCALES   space, type, radius, density, motion, layers. Rarely changed.
+ *
+ * Mode follows the OS; force it with <html data-theme="light|dark">.
+ * Density: <html data-density="compact|comfortable|touch">; comfortable when unset.
+ * Strengths: --ui-elevation-strength and --ui-glass-strength, 0 to 1. 0 is flat and solid.
+ * Between 0 and 1, --ui-glass-strength also scales the glass's optics. Unset by default (1):
+ * --ui-glass-elevation (shadow, bevel, light) and --ui-glass-refraction (bend, colour split, mirror).
+ * Glass colours, unset by default (liquid-glass's own): --ui-glass-accent, --ui-glass-accent-ink,
+ * --ui-glass-bad, --ui-glass-focus. Set them to your theme's to make the glass follow it.
+ * --ui-glass-surface, --ui-glass-ink, --ui-glass-line, --ui-glass-shadow, --ui-glass-shadow-overlay and
+ * --ui-glass-weight are its body, text, edge, shadows (small controls; what floats) and title weight; css/glass-theme.css points all of them at the theme.
+ * Roles, unset by default (each part's own look):
+ *   --ui-accent-text   the accent used as text or an icon, where the accent itself is too pale to read
+ *   --ui-font-title, --ui-title-stretch, --ui-title-size, --ui-title-weight   the family, width, size
+ *   and weight of a card's, dialog's and popover's title
+ *   --ui-border-panel (card), --ui-border-control (button, input, select), --ui-border-overlay
+ *   (popover, menu, toast, dialog; drawn glass keeps its rim), --ui-shadow-panel (card). A part's own setting, as --ui-card-border, wins.
+ */
+@layer ui-tokens {
+  :root {
+    color-scheme: light dark;
+    /* ── seeds: neutrals (page → surfaces → lines → text) ── */
+    --ui-bg: light-dark(#f7f5f0, #111315);
+    --ui-surface: light-dark(#ffffff, #181b1e);
+    /* cards, panels, inputs */
+    --ui-surface-2: light-dark(#f1eee7, #1f2327);
+    /* fields, table header, hover */
+    --ui-surface-3: light-dark(#e9e5dc, #272c31);
+    /* pressed, tracks, sunken */
+    --ui-line: light-dark(#e4e0d8, #2a2f34);
+    /* hairlines */
+    --ui-line-strong: light-dark(#cfc9bd, #3a4148);
+    /* input borders */
+    --ui-ink: light-dark(#1b1f23, #ecedee);
+    /* body text */
+    --ui-ink-2: light-dark(#3a4047, #c9cdd1);
+    /* secondary text */
+    --ui-muted: light-dark(#5b6168, #9ba1a6);
+    /* labels, captions (4.5:1) */
+    --ui-faint: light-dark(#8a9097, #6c7278);
+    /* placeholders, disabled */
+    /* ── seeds: accent, the one colour that means "act" ── */
+    --ui-accent: light-dark(#0e6e64, #3fb7a6);
+    --ui-accent-hover: light-dark(#0b5a52, #5cc8b8);
+    --ui-accent-ink: light-dark(#ffffff, #0b1513);
+    /* text on --ui-accent */
+    /* ── seeds: status. Always shown with an icon and a word, never alone. ── */
+    --ui-ok: light-dark(#1f7a4d, #4cc38a);
+    --ui-bad: light-dark(#b42318, #f97066);
+    --ui-warn: light-dark(#b54708, #fdb022);
+    --ui-watch: light-dark(#8a6100, #e9c46a);
+    /* needs a person to look */
+    --ui-info: light-dark(#1d4e89, #7cb0f0);
+    --ui-none: light-dark(#5f6670, #8b9096);
+    /* absent, skipped */
+    /* ── seeds: type families. The library ships no font; each app's theme names its own. ── */
+    --ui-font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --ui-font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    --ui-font-features: normal;
+    /* font-feature-settings for body text */
+    /* ── seeds: strengths, 0 to 1 ── */
+    --ui-elevation-strength: 1;
+    /* raised panels' shadow; 0 = flat, hairlines only */
+    --ui-glass-strength: 0;
+    /* translucent surfaces; 0 = solid (off unless an app turns it on) */
+    --ui-radius-scale: 1;
+    /* every corner at once: 0.5 halves them, 0 is square; pills and circles stay */
+    /* The glass components' corners (their glass follows the computed radius). Pills and fields;
+    panels (menu 24, popover 26, search 24, toast 22, dialog 38, accordion card 28 keep these
+    proportions to it; a menu's inner list is it less the panel's 6 px); list rows. */
+    --ui-glass-radius-control: 9999px;
+    --ui-glass-radius-surface: calc(24px * var(--ui-radius-scale));
+    --ui-glass-radius-item: calc(16px * var(--ui-radius-scale));
+    /* ── derived: tints ── */
+    --ui-tint-weak: 11%;
+    --ui-tint-line: 36%;
+    --ui-accent-weak: color-mix(in oklab, var(--ui-accent) var(--ui-tint-weak), var(--ui-surface));
+    --ui-accent-line: color-mix(in oklab, var(--ui-accent) var(--ui-tint-line), var(--ui-surface));
+    --ui-accent-press: color-mix(in oklab, var(--ui-accent) 86%, var(--ui-ink));
+    --ui-ok-weak: color-mix(in oklab, var(--ui-ok) var(--ui-tint-weak), var(--ui-surface));
+    --ui-bad-weak: color-mix(in oklab, var(--ui-bad) var(--ui-tint-weak), var(--ui-surface));
+    --ui-warn-weak: color-mix(in oklab, var(--ui-warn) var(--ui-tint-weak), var(--ui-surface));
+    --ui-watch-weak: color-mix(in oklab, var(--ui-watch) var(--ui-tint-weak), var(--ui-surface));
+    --ui-info-weak: color-mix(in oklab, var(--ui-info) var(--ui-tint-weak), var(--ui-surface));
+    --ui-none-weak: color-mix(in oklab, var(--ui-none) var(--ui-tint-weak), var(--ui-surface));
+    --ui-ok-line: color-mix(in oklab, var(--ui-ok) var(--ui-tint-line), var(--ui-surface));
+    --ui-bad-line: color-mix(in oklab, var(--ui-bad) var(--ui-tint-line), var(--ui-surface));
+    --ui-warn-line: color-mix(in oklab, var(--ui-warn) var(--ui-tint-line), var(--ui-surface));
+    --ui-watch-line: color-mix(in oklab, var(--ui-watch) var(--ui-tint-line), var(--ui-surface));
+    --ui-info-line: color-mix(in oklab, var(--ui-info) var(--ui-tint-line), var(--ui-surface));
+    --ui-none-line: color-mix(in oklab, var(--ui-none) var(--ui-tint-line), var(--ui-surface));
+    /* The bright band of a skeleton's sweep (thefi). */
+    --ui-skeleton-shine: light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 6%));
+    /* ── derived: elevation. Light lifts panels with a soft shadow; dark sets them apart with a
+    hairline ring (one device per mode, from thefi). Both scale with --ui-elevation-strength. ── */
+    --ui-shadow-tint: light-dark(rgb(17 20 24), rgb(0 0 0));
+    --ui-shadow-near: color-mix(in srgb, var(--ui-shadow-tint) calc(5% * var(--ui-elevation-strength)), transparent);
+    --ui-shadow-far: color-mix(in srgb, var(--ui-shadow-tint) calc(6% * var(--ui-elevation-strength)), transparent);
+    --ui-shadow-ring: light-dark(transparent, color-mix(in srgb, var(--ui-line) calc(100% * var(--ui-elevation-strength)), transparent));
+    /* As the strength falls to 0 the lift becomes a hairline, so flat themes still separate surfaces. */
+    --ui-shadow-edge: color-mix(in srgb, var(--ui-line) calc(100% - 100% * var(--ui-elevation-strength)), transparent);
+    --ui-shadow-raised: 0 1px 2px light-dark(var(--ui-shadow-near), transparent), 0 6px 20px light-dark(var(--ui-shadow-far), transparent),
+    0 0 0 1px var(--ui-shadow-ring), 0 0 0 1px var(--ui-shadow-edge);
+    /* Overlays (menus, popovers, sheets) always cast a shadow: they float, at any strength. */
+    --ui-shadow-overlay: 0 1px 2px light-dark(rgb(27 31 35 / 6%), rgb(0 0 0 / 40%)), 0 8px 24px light-dark(rgb(27 31 35 / 12%), rgb(0 0 0 / 50%));
+    --ui-scrim: light-dark(rgb(17 19 21 / 40%), rgb(0 0 0 / 58%));
+    --ui-focus-ring: 0 0 0 2px var(--ui-bg), 0 0 0 4px var(--ui-accent);
+    /* ── derived: glass. At strength 0 a glass surface is the solid --ui-surface. ── */
+    --ui-glass-fill: color-mix(in oklab, var(--ui-surface) calc(100% - 12% * var(--ui-glass-strength)), transparent);
+    --ui-glass-blur: calc(16px * var(--ui-glass-strength));
+    --ui-glass-saturate: calc(1 + 0.4 * var(--ui-glass-strength));
+    /* ── scales: space, a 4px grid with half steps (the suffix ×4 = px; -1-5 is 6px) ── */
+    --ui-space-0-5: 2px;
+    --ui-space-1: 4px;
+    --ui-space-1-5: 6px;
+    --ui-space-2: 8px;
+    --ui-space-2-5: 10px;
+    --ui-space-3: 12px;
+    --ui-space-3-5: 14px;
+    --ui-space-4: 16px;
+    --ui-space-5: 20px;
+    --ui-space-6: 24px;
+    --ui-space-8: 32px;
+    --ui-space-10: 40px;
+    --ui-space-12: 48px;
+    --ui-space-16: 64px;
+    --ui-hairline: 1px;
+    /* ── scales: type sizes (named by px, so apps agree on what a name means) and roles ── */
+    --ui-size-11: 0.6875rem;
+    --ui-size-12: 0.75rem;
+    --ui-size-13: 0.8125rem;
+    --ui-size-14: 0.875rem;
+    --ui-size-15: 0.9375rem;
+    --ui-size-16: 1rem;
+    --ui-size-17: 1.0625rem;
+    --ui-size-20: 1.25rem;
+    --ui-size-22: 1.375rem;
+    --ui-size-28: 1.75rem;
+    --ui-size-32: 2rem;
+    --ui-size-36: 2.25rem;
+    --ui-size-44: 2.75rem;
+    /* Roles: what components use. A theme moves a role to another size. */
+    --ui-text-caption: var(--ui-size-12);
+    --ui-text-label: var(--ui-size-13);
+    --ui-text-body: var(--ui-size-14);
+    --ui-text-title: var(--ui-size-16);
+    --ui-text-heading: var(--ui-size-20);
+    --ui-text-page: var(--ui-size-28);
+    --ui-text-hero: var(--ui-size-44);
+    --ui-leading-none: 1;
+    --ui-leading-tight: 1.15;
+    --ui-leading-body: 1.43;
+    --ui-leading-relaxed: 1.5;
+    --ui-weight-regular: 400;
+    --ui-weight-medium: 500;
+    --ui-weight-semibold: 600;
+    --ui-weight-bold: 700;
+    /* ── scales: radius, and the roles components use ── */
+    --ui-radius-4: calc(4px * var(--ui-radius-scale));
+    --ui-radius-6: calc(6px * var(--ui-radius-scale));
+    --ui-radius-8: calc(8px * var(--ui-radius-scale));
+    --ui-radius-10: calc(10px * var(--ui-radius-scale));
+    --ui-radius-12: calc(12px * var(--ui-radius-scale));
+    --ui-radius-16: calc(16px * var(--ui-radius-scale));
+    --ui-radius-24: calc(24px * var(--ui-radius-scale));
+    --ui-radius-pill: 999px;
+    --ui-radius-round: 50%;
+    --ui-radius-chip: var(--ui-radius-4);
+    --ui-radius-control: var(--ui-radius-6);
+    --ui-radius-panel: var(--ui-radius-6);
+    --ui-radius-overlay: var(--ui-radius-10);
+    /* ── scales: density (comfortable). Controls and rows grow on touch, shrink when compact. ── */
+    --ui-control-h-sm: 28px;
+    --ui-control-h-md: 36px;
+    --ui-control-h-lg: 40px;
+    --ui-row-h: 40px;
+    --ui-pad-control: var(--ui-space-3);
+    --ui-pad-panel: var(--ui-space-5);
+    /* ── scales: motion (thefi) ── */
+    --ui-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    /* arriving, settling */
+    --ui-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    /* sheets (Vaul's iOS curve) */
+    --ui-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    /* on-screen movement, loops */
+    --ui-ease-in: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+    /* accelerating into a point */
+    /* A tab highlight's settle, measured frame by frame from iOS's tab bar: 98% of the way at 40%
+    of the time, a 4% overshoot, then rest. Use behind @supports (linear()). */
+    --ui-ease-spring: linear(0, 0.183 7.4%, 0.55 18.5%, 0.825 29.6%, 0.98 40.7%, 1.034 51.9%, 1.039 63%, 1.018 74%, 1.005 85%, 1);
+    --ui-dur-press: 120ms;
+    --ui-dur-fast: 160ms;
+    --ui-dur-base: 240ms;
+    --ui-dur-sheet: 500ms;
+    /* ── scales: layers, lowest to highest ── */
+    --ui-z-below: -1;
+    --ui-z-raised: 1;
+    --ui-z-sticky: 10;
+    --ui-z-nav: 16;
+    --ui-z-menu: 20;
+    --ui-z-banner: 30;
+    --ui-z-overlay: 40;
+    --ui-z-sheet: 41;
+    --ui-z-toast: 50;
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+  :root[data-density='touch'] {
+    --ui-control-h-sm: 40px;
+    --ui-control-h-md: 44px;
+    --ui-control-h-lg: 48px;
+    --ui-row-h: 60px;
+    --ui-pad-control: var(--ui-space-4);
+    --ui-pad-panel: var(--ui-space-4);
+  }
+  /* Reduced transparency: glass becomes solid. (Reduced motion is handled per component, so fades stay.) */
+  @media (prefers-reduced-transparency: reduce) {
+    :root {
+      --ui-glass-strength: 0 !important;
+    }
+  }
+}
