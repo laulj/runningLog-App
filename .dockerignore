@@ -1,0 +1,8 @@
+# Only what the image needs
+*
+!server/
+**/__pycache__/
+**/*.sqlite3
+**/.secret_key
+**/tests.py
+server/staticfiles/
