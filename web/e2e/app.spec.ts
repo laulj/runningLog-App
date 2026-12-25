@@ -1,4 +1,4 @@
-import { addRun, expect, layoutFaults, outline, PASSWORD, picture, place, register, test } from './helpers.ts';
+import { addRun, expect, layoutFaults, PASSWORD, picture, place, register, test } from './helpers.ts';
 
 // 6:30 AM on 24 December in Malaysia, when it is still the 23rd in UTC
 const NOW = new Date('2026-12-23T22:30:00Z');
@@ -136,8 +136,7 @@ test('every screen fits, in light and dark', async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await picture(page, `${name}-${colorScheme}`);
     }
-    console.log(`OUT ${test.info().project.name} ${name}\n` + (await outline(page)).map((l) => `OUT ${l}`).join('\n'));
-    expect.soft(await layoutFaults(page), name).toEqual([]);
+    expect(await layoutFaults(page), name).toEqual([]);
   };
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Log every run.' })).toBeVisible();

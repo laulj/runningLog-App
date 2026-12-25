@@ -72,7 +72,8 @@ export const layoutFaults = (page: Page) =>
       const words = [...el.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim());
       if (!words || !seen(el)) continue;
       const box = el.getBoundingClientRect();
-      if (box.width && (box.left < -1 || box.right > innerWidth + 1)) faults.push(`off the screen: ${name(el)}`);
+      if (box.width <= 1) continue; // kept for screen readers only
+      if ( (box.left < -1 || box.right > innerWidth + 1)) faults.push(`off the screen: ${name(el)}`);
       if (getComputedStyle(el).overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1) faults.push(`cut off: ${name(el)}`);
     }
     // What stays in place while the page scrolls may lie over it
@@ -88,15 +89,3 @@ export const layoutFaults = (page: Page) =>
     });
     return faults;
   });
-
-/** For looking at a layout without a screen: where each piece of text stands, and how it is set. */
-export const outline = (page: Page) =>
-  page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('body *')]
-      .filter((el) => el.checkVisibility() && ([...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) || el.matches('main, .ui-card, .month > div, .s-plot, .s-field, i, input, select, .ui-table-wrap, .s-top, .ui-bottom-nav, svg, .s-door, .sec, .bend')))
-      .map((el) => {
-        const [b, c] = [el.getBoundingClientRect(), getComputedStyle(el)];
-        const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent!.trim()).join(' ').slice(0, 24);
-        return `${el.tagName.toLowerCase()}.${(el.getAttribute('class') ?? '').split(' ')[0]} ${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.width)}x${Math.round(b.height)} ${c.fontSize}/${c.fontWeight} ${c.color} on ${c.backgroundColor} "${own}"`;
-      }),
-  );
