@@ -95,7 +95,7 @@ test.describe('rules of the server', () => {
     // The chosen strategy goes along to the form
     await page.getByRole('link', { name: 'Half marathon' }).click();
     await page.getByRole('link', { name: 'Add run' }).first().click();
-    await expect(page.getByLabel('Strategy')).toHaveValue(/\d/);
+    await expect(page.getByLabel('Strategy', { exact: true })).toHaveValue(/\d/);
     await page.getByLabel('Distance in km').fill('15');
     await page.getByLabel('Time').fill('1:24:00');
     await page.getByRole('button', { name: 'Save run' }).click();
@@ -141,7 +141,7 @@ test('every screen fits, in light and dark', async ({ page }) => {
   };
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Log every run.' })).toBeVisible();
-  await page.getByText('3 Dec', { exact: true }).click();
+  await page.getByRole('radio', { name: '3 Dec' }).check();
   await expect(page.getByRole('img', { name: '3 Dec: 5 km in 25:30.' })).toBeVisible();
   await fits('landing');
   await page.goto('/register');

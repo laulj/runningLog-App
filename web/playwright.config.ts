@@ -13,6 +13,7 @@ export default defineConfig({
   use: {
     baseURL,
     channel: process.env.E2E_BROWSER ?? 'chrome', // the one installed on this computer
+    actionTimeout: 5_000,
     timezoneId: 'Asia/Kuala_Lumpur',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
