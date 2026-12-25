@@ -33,3 +33,8 @@ venv/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# new server
+server/staticfiles/
+server/.venv/
+*.sqlite3
