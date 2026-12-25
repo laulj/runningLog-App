@@ -1,9 +1,10 @@
+import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { api, type User } from '../api.ts';
 import { bottomNav } from '../kit/js/bottom-nav.js';
 import { popover } from '../kit/js/popover.js';
-import { signedOut, useChange } from '../queries.ts';
+import { signedOut } from '../queries.ts';
 import { Icon, ICON } from './Icon.tsx';
 import { Segmented } from './Segmented.tsx';
 
@@ -64,7 +65,7 @@ function Account({ user }: { user: User }) {
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') ?? '');
-  const signOut = useChange<void, void>(api.signOut, signedOut);
+  const signOut = useMutation({ mutationFn: api.signOut, onSuccess: signedOut });
   useEffect(() => {
     const menu = popover(button.current!, panel.current!, { align: 'end' });
     return () => menu.destroy();

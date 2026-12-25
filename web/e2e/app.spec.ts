@@ -1,4 +1,4 @@
-import { addRun, expect, PASSWORD, picture, place, register, test } from './helpers.ts';
+import { addRun, expect, layoutFaults, outline, PASSWORD, picture, place, register, test } from './helpers.ts';
 
 // 6:30 AM on 24 December in Malaysia, when it is still the 23rd in UTC
 const NOW = new Date('2026-12-23T22:30:00Z');
@@ -82,6 +82,7 @@ test.describe('rules of the server', () => {
     await dialog.getByLabel('Name').fill('Half marathon');
     await dialog.getByLabel('Description').fill('Long and slow');
     await dialog.getByRole('button', { name: 'Add strategy' }).click();
+    await expect(dialog).toHaveCount(0);
     await expect(page.getByText('Long and slow')).toBeVisible();
 
     await page.getByRole('button', { name: 'Add strategy' }).click();
@@ -128,14 +129,15 @@ test('back, refresh and the export work', async ({ page }) => {
   expect(file.suggestedFilename()).toBe('runs.csv');
 });
 
-test('nothing is wider than the screen, in light and dark', async ({ page }) => {
+test('every screen fits, in light and dark', async ({ page }) => {
+  test.setTimeout(120_000);
   const fits = async (name: string) => {
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
       await picture(page, `${name}-${colorScheme}`);
     }
-    const [wide, screen] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
-    expect(wide, name).toBeLessThanOrEqual(screen!);
+    console.log(`OUT ${test.info().project.name} ${name}\n` + (await outline(page)).map((l) => `OUT ${l}`).join('\n'));
+    expect.soft(await layoutFaults(page), name).toEqual([]);
   };
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Log every run.' })).toBeVisible();
